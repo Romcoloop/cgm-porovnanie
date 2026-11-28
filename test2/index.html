@@ -75,7 +75,7 @@
 <div class="cards" id="cards"></div>
 <div class="hint" id="wait" hidden></div>
 <div id="live" hidden>
-<div class="hint">Ťuknutím na kartu senzor v grafe skryješ alebo zobrazíš.<span id="fltNote"></span></div>
+<div class="hint">Ťuknutím na kartu senzor v grafe skryješ alebo zobrazíš.<span id="fltNote"></span> <span style="white-space:nowrap"><i class="dia"></i>Červený kosoštvorec = meranie krvi z prsta.</span></div>
 <div id="box"><canvas id="ch"></canvas></div>
 <div id="rd"></div>
 <div id="nav"><button id="nb" class="nv" type="button" aria-label="Späť">◀</button><input id="nsl" type="range" aria-label="Posun v čase"><button id="nf" class="nv" type="button" aria-label="Dopredu">▶</button><button id="nn" class="nv" type="button">Teraz</button></div>
@@ -245,8 +245,7 @@ function cardsSync(){ // karty hore: počas testu len bežiace senzory, pred št
  const list=RUN?SENS.filter(live):SENS,key=(RUN?'r:':'p:')+list.map(s=>s.id).join();
  if(key===cardKey)return list;
  cardKey=key;
- $('cards').innerHTML=list.map(s=>'<button type="button" class="c" id="c_'+s.id+'" style="--k:'+s.color+'" title="Skryť alebo zobraziť v grafe"><span class="n">'+s.name+'</span><span id="a_'+s.id+'">&nbsp;</span><b id="v_'+s.id+'">–</b><span id="t_'+s.id+'">&nbsp;</span></button>').join('')
-  +'<div class="c" style="--k:#ff2d2d"><span class="n"><i class="dia"></i>Krv z prsta</span><span id="a_bg">&nbsp;</span><b id="v_bg">–</b><span id="t_bg">&nbsp;</span></div>';
+ $('cards').innerHTML=list.map(s=>'<button type="button" class="c" id="c_'+s.id+'" style="--k:'+s.color+'" title="Skryť alebo zobraziť v grafe"><span class="n">'+s.name+'</span><span id="a_'+s.id+'">&nbsp;</span><b id="v_'+s.id+'">–</b><span id="t_'+s.id+'">&nbsp;</span></button>').join(''); // karta „Krv z prsta" tu zámerne nie je: staré meranie vedľa živej hodnoty senzora zvádzalo na porovnávanie
  list.forEach(s=>{$('c_'+s.id).onclick=()=>toggle(s.id)});
  const w=RUN?SENS.filter(s=>!on(s)):[];
  $('wait').hidden=!w.length;$('wait').textContent=w.length?'Čakajú na nasadenie: '+w.map(s=>s.name).join(', ')+'.':'';
@@ -569,8 +568,6 @@ function cards(){
   $('t_'+s.id).textContent=l?(f?dt(l.x):old?'naposledy '+(now-l.x>20*36e5?dt(l.x):hm(l.x)):hm(l.x)):' ';
   $('t_'+s.id).style.color=old?'var(--warn)':'';
  });
- const lb=bloodAll[bloodAll.length-1];
- $('a_bg').textContent=bloodAll.length+' meraní';$('v_bg').textContent=lb?fmt(toU(lb.mg)):'–';$('t_bg').textContent=lb?dt(lb.t):' ';
 }
 function render(fromSlider){
  if(!chart||!RUN)return;
