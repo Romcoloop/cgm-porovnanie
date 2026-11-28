@@ -125,7 +125,8 @@ const BG_SRC='b';   // cesta workera, kam chodia merania z prsta (AAPS → Night
 // start = prvá hodnota senzora po zahriatí, v UTC (Date.UTC počíta mesiace od 0, november = 10; SEČ = UTC+1).
 // Senzor bez start ešte nebeží: v zozname je, ale jeho dáta sa nesťahujú ani nezobrazujú (v tom istom Nightscoute môže dobiehať starý senzor).
 // flt:true = čiara senzora sa v grafe predvolene vyhladzuje filtrom (surové dáta ostávajú tenkou čiarou pod ňou; štatistiky sú vždy zo surových).
-// Voliteľné: end (senzor skončil skôr), dev (časť názvu "device", ak dva senzory zdieľajú jeden Nightscout), sn (výrobné číslo senzora, zobrazí sa pri názve a v tabuľke ukončených).
+// Voliteľné: end (senzor skončil skôr), dev (časť názvu "device", ak dva senzory zdieľajú jeden zdroj), sn (výrobné číslo senzora, zobrazí sa pri názve a v tabuľke ukončených).
+// sn netreba zadávať, ak ho appka posiela s dátami: stránka si ho zoberie sama z poľa "device" (napr. Juggluco „nGS3-3CA0S9" → 3CA0S9). Zadané sn má prednosť.
 const SENS=[
  {id:'one', name:'Dexcom ONE+',   short:'ONE+',     color:'#8e71f5',life:10,  src:'c'},
  {id:'ins', name:'Instara',       short:'Instara',  color:'#b9e769',life:null,src:'d'},
@@ -290,7 +291,10 @@ const srcStart=src=>Math.min(...SENS.filter(s=>s.src===src&&on(s)).map(lo0)); //
 const fromFor=s=>{const lo=srcStart(s.src);return last[s.src]?Math.max(last[s.src]-60*60e3,lo):lo};
 function merge(s,arr){
  const m=cache[s.id]||(cache[s.id]=new Map());
- (arr||[]).forEach(e=>{if(!e||!(e.sgv>0)||!e.date)return;if(s.dev&&!String(e.device||'').toLowerCase().includes(s.dev))return;m.set(e.date,+e.sgv)});
+ (arr||[]).forEach(e=>{if(!e||!(e.sgv>0)||!e.date)return;if(s.dev&&!String(e.device||'').toLowerCase().includes(s.dev))return;m.set(e.date,+e.sgv);
+  const c=snAuto(e.device); // označenie senzora z dát: platí najnovší záznam z obdobia, keď senzor bežal
+  if(c&&(!s.start||e.date>=s.start)&&e.date<=(s.end||Infinity)&&(!SN[s.id]||e.date>=SN[s.id].t))SN[s.id]={t:e.date,sn:c};
+ });
 }
 function build(){ // cache (mg/dL) → DATA v zobrazovaných jednotkách, len obdobie testu daného senzora
  SENS.forEach(s=>{
@@ -349,7 +353,15 @@ function mardOf(s){ // a = bez prvých 24 h, b = prvých 24 h
  for(const p of bloodAll){if(p.t<lo)continue;const g=near(d,p.t,5*60e3);if(g)(p.t<day1?b:a).push([g.y,toU(p.mg)])}
  return{a:ms(a),b:ms(b)};
 }
-const snTxt=s=>s.sn?' <small>v. č. '+s.sn+'</small>':'';
+const SN={}; // výrobné číslo zistené z dát: {id senzora:{t:čas záznamu,sn:označenie}}
+function snAuto(d){ // z poľa "device" vyberie označenie senzora; všeobecný názov appky (xDrip-…, AndroidAPS-…, unknown) označením nie je
+ d=String(d==null?'':d).trim().replace(/^XX/,'');
+ if(!d||/^(unknown|xdrip|androidaps|aaps|juggluco|nightscout|openaps|loop|share|spike|diabox|glimp)/i.test(d))return '';
+ const i=d.lastIndexOf('-');if(i>=0&&i<d.length-1)d=d.slice(i+1);
+ return /^[A-Za-z0-9._]{3,24}$/.test(d)?d:'';
+}
+const snOf=s=>s.sn||(SN[s.id]?SN[s.id].sn:'');
+const snTxt=s=>snOf(s)?' <small>v. č. '+snOf(s)+'</small>':'';
 function stats(){
  const el=$('pair'),rows=withData().filter(live).map(s=>Object.assign({s},mardOf(s)));
  if(!bloodAll.length||!rows.length){el.innerHTML='<span style="color:var(--mut)">Štatistika sa zobrazí, keď budú merania z prsta.</span>';return}
@@ -525,12 +537,12 @@ function endedCalc(){
 }
 function endedDraw(){
  $('endBox').hidden=!ENDROWS.length;if(!ENDROWS.length)return;
- const anySn=ENDROWS.some(r=>r.s.sn),ref=(ENDROWS.find(r=>r.ref)||{}).ref;
+ const anySn=ENDROWS.some(r=>snOf(r.s)),ref=(ENDROWS.find(r=>r.ref)||{}).ref;
  let h='<table><tr><th>Senzor</th>'+(anySn?'<th>Výrobné číslo</th>':'')+'<th>Nasadený – ukončený</th><th>Dní</th><th>MARD</th><th>Ø odchýlka</th><th>Počet meraní</th><th>Prvých 24 h<br><small>MARD (počet)</small></th><th>Oneskorenie'+(ref?' voči '+ref.short:'')+'<br><small>celkom (nárast / pád)</small></th></tr>';
  ENDROWS.forEach(r=>{
   const s=r.s,a=r.m.a,b=r.m.b,off=HID.has(s.id);
   h+='<tr><td><button type="button" class="tg'+(off?' off':'')+'" data-id="'+s.id+'" aria-pressed="'+!off+'" title="Skryť alebo zobraziť v grafe">'+dot(s)+s.name+'</button></td>'
-   +(anySn?'<td>'+(s.sn||'–')+'</td>':'')
+   +(anySn?'<td>'+(snOf(s)||'–')+'</td>':'')
    +'<td>'+dt(s.start)+' – '+dt(s.end)+(lo0(s)>s.start?'<br><small>dáta v teste od '+dt(lo0(s))+'</small>':'')+'</td>'
    +'<td>'+num((s.end-s.start)/864e5,1)+(s.life?' / '+s.life:'')+'</td>'
    +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b>':'–')+'</td><td>'+(a?sg(a.bias):'–')+'</td><td>'+(a?a.n:0)+'</td><td>'+(b?num(b.mard,1)+' % ('+b.n+')':'–')+'</td>'
