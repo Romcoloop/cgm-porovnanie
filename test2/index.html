@@ -97,6 +97,10 @@
  </div>
  <div id="anOut" style="font-size:13px;margin-top:8px"><span style="color:var(--mut)">Na analýzu treba dáta aspoň z dvoch senzorov.</span></div>
 </details>
+<details open><summary>Oneskorenie voči krvi z prsta</summary>
+ <div class="tb" id="blOut"><span style="color:var(--mut)">Výpočet sa zobrazí, keď budú merania z prsta.</span></div>
+ <div class="note">Každý senzor sa hodnotí sám voči meraniam z prsta, preto sa dajú porovnať aj senzory, ktoré neboli nasadené v rovnakom čase. Oneskorený senzor ukazuje pri náraste menej a pri poklese viac ako krv, a tento rozdiel rastie s rýchlosťou zmeny: oneskorenie je sklon tejto závislosti (± = približne 95 % interval). Kontrola posunom = o koľko minút treba krivku senzora posunúť, aby sa s krvou zhodovala najlepšie (rozsah = posuny takmer rovnako dobré); ak sa od oneskorenia výrazne líši, dát je ešte málo. Meranie pri zmene = glykémia sa menila aspoň o 0,05 mmol/L za minútu. Číslo sa zobrazí až pri 15 meraniach, z toho aspoň 6 pri zmene; prvých 24 h po nasadení sa vynecháva. Ráta sa zo surových dát.</div>
+</details>
 <details open><summary>Nastavenia</summary>
  <div class="r">
   <div><label for="unit">Jednotky</label><select id="unit"><option value="mmol">mmol/L</option><option value="mg">mg/dL</option></select></div>
@@ -515,6 +519,89 @@ function analyze(){
  }catch(e){out.textContent='Chyba analýzy: '+e.message}
 }
 
+// ---------- oneskorenie voči krvi z prsta (každý senzor samostatne, netreba súčasné nosenie) ----------
+// Senzor oneskorený o τ minút ukazuje pri zmene rýchlosťou R približne hodnotu krvi spred τ minút: chyba E = S − K ≈ a − τ·R.
+// τ je teda záporný sklon regresie chyby voči rýchlosti zmeny, a je stály (kalibračný) posun senzora.
+const BL_THR=.05,BL_FLAT=.02,BL_MIN=15,BL_MINDYN=6,BL_MINDIR=8; // prah zmeny a „stability" (mmol/L/min); min. počet meraní, z toho pri zmene; min. pri zmene pre jeden smer
+const BL_T=[0,12.71,4.30,3.18,2.78,2.57,2.45,2.36,2.31,2.26,2.23,2.20,2.18,2.16,2.14,2.13,2.12,2.11,2.10,2.09,2.09,2.08,2.07,2.07,2.06,2.06,2.06,2.05,2.05,2.05,2.04]; // t-kvantil 97,5 % podľa stupňov voľnosti
+function blLower(d,t){let lo=0,hi=d.length;while(lo<hi){const m=(lo+hi)>>1;if(d[m].x<t)lo=m+1;else hi=m}return lo} // prvý bod s x >= t
+function blAt(d,t){ // hodnota senzora v čase t lineárnou interpoláciou (mmol/L); susedné body najviac 12 min od seba
+ const i=blLower(d,t),q=d[i],p=d[i-1];
+ if(q&&q.x===t)return mmol(q.y);
+ if(!p||!q||q.x-p.x>12*60e3)return NaN;
+ return mmol(p.y+(q.y-p.y)*(t-p.x)/(q.x-p.x));
+}
+function blRate(d,t){ // rýchlosť zmeny: sklon priamky cez body senzora v okne t ± 10 min (mmol/L/min); treba body z oboch strán a rozpätie aspoň 10 min
+ let n=0,sx=0,sy=0,sxx=0,sxy=0,x0=Infinity,x1=-Infinity;
+ for(let i=blLower(d,t-10*60e3);i<d.length&&d[i].x<=t+10*60e3;i++){
+  const x=(d[i].x-t)/60e3,y=mmol(d[i].y);n++;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;if(x<x0)x0=x;if(x>x1)x1=x;
+ }
+ if(n<3||x0>-2||x1<2||x1-x0<10)return NaN;
+ return (n*sxy-sx*sy)/(n*sxx-sx*sx);
+}
+function blFit(P){ // regresia E = a + b·R → oneskorenie τ = −b, ci = polovica 95 % intervalu
+ const n=P.length;if(n<4)return null;
+ let sx=0,sy=0;for(const p of P){sx+=p.R;sy+=p.E}
+ const mx=sx/n,my=sy/n;let sxx=0,sxy=0;
+ for(const p of P){sxx+=(p.R-mx)*(p.R-mx);sxy+=(p.R-mx)*(p.E-my)}
+ if(!(sxx>1e-9))return null;
+ const b=sxy/sxx,a=my-b*mx;let rss=0;
+ for(const p of P){const e=p.E-a-b*p.R;rss+=e*e}
+ const df=n-2,se=Math.sqrt(rss/df/sxx);
+ return{tau:-b,a,ci:(BL_T[df]||1.96)*se,n};
+}
+function blShift(d,B){ // kontrola: posun krivky senzora (−10 až +30 min), pri ktorom je rozptyl rozdielu senzor − krv najmenší; lo–hi = posuny takmer rovnako dobré (do 2 %)
+ const r=[];let best=null,n0=0;
+ for(const p of B)if(Number.isFinite(blAt(d,p.t)))n0++;
+ for(let L=-10;L<=30;L++){
+  let n=0,s=0,s2=0;
+  for(const p of B){const v=blAt(d,p.t+L*60e3);if(!Number.isFinite(v))continue;const e=v-p.K;n++;s+=e;s2+=e*e}
+  if(n<Math.max(8,.8*n0))continue;
+  const c={L,sd:Math.sqrt(Math.max(0,s2/n-(s/n)*(s/n)))};r.push(c);
+  if(!best||c.sd<best.sd)best=c;
+ }
+ if(!best)return null;
+ let i=r.indexOf(best),j=i;
+ while(i>0&&r[i-1].sd<=best.sd*1.02)i--;
+ while(j<r.length-1&&r[j+1].sd<=best.sd*1.02)j++;
+ return{L:best.L,lo:r[i].L,hi:r[j].L};
+}
+function blCalc(s){ // páry „meranie z prsta + senzor" za celé obdobie senzora v teste bez prvých 24 h
+ const d=DATA[s.id]||[],lo=Math.max(lo0(s),st0(s)+24*36e5),hi=Math.min(s.end||Infinity,NOW());
+ const cal=NOTES.filter(n=>/kalibr/i.test(n.text)).map(n=>n.t); // meranie použité na kalibráciu sa neráta
+ const B=[];
+ for(const p of bloodAll){
+  if(p.t<lo||p.t>hi||cal.some(t=>Math.abs(t-p.t)<=10*60e3))continue;
+  const K=p.mg/MG,S=blAt(d,p.t);if(Number.isFinite(S))B.push({t:p.t,K,E:S-K});
+ }
+ // Rýchlosť zmeny sa berie zo senzora, ktorý je sám oneskorený: rozdielu krv − senzor zodpovedá sklon senzora o τ/2 neskôr.
+ // Preto sa výpočet opakuje s oknom posunutým o polovicu práve zisteného oneskorenia (bez toho vychádza oneskorenie asi o desatinu kratšie).
+ const pairs=h=>{const P=[];for(const b of B){const R=blRate(d,b.t+h*60e3);if(Number.isFinite(R))P.push({R,E:b.E})}return P};
+ let P=pairs(0),all=blFit(P);
+ for(let i=0;i<3&&all;i++){const Q=pairs(Math.min(15,Math.max(0,all.tau/2))),f=blFit(Q);if(!f||Q.length<.9*P.length)break;P=Q;all=f}
+ const up=P.filter(p=>p.R>=BL_THR).length,dn=P.filter(p=>p.R<=-BL_THR).length,ok=P.length>=BL_MIN&&up+dn>=BL_MINDYN;
+ return{s,n:P.length,up,dn,ok,
+  all:ok?all:null,
+  rise:ok&&up>=BL_MINDIR?blFit(P.filter(p=>p.R>-BL_FLAT)):null, // nárasty + stabilné merania
+  fall:ok&&dn>=BL_MINDIR?blFit(P.filter(p=>p.R<BL_FLAT)):null,  // poklesy + stabilné merania
+  sh:ok?blShift(d,B):null};
+}
+function bloodLag(){
+ const el=$('blOut');
+ try{
+  const rows=withData().map(blCalc);
+  if(!bloodAll.length||!rows.length){el.innerHTML='<span style="color:var(--mut)">Výpočet sa zobrazí, keď budú merania z prsta.</span>';return}
+  const tt=f=>f?minTxt(f.tau)+' <small>± '+Math.max(1,Math.round(f.ci))+'</small>':'–';
+  let h='<table><tr><th>Senzor</th><th>Oneskorenie voči krvi</th><th>pri náraste</th><th>pri poklese</th><th>Kontrola posunom</th><th>Stály posun</th><th>Počet meraní<br><small>z toho pri zmene ▲ / ▼</small></th></tr>';
+  rows.forEach(r=>{
+   const a=r.all;
+   h+='<tr><td>'+dot(r.s)+r.s.name+(fin(r.s)?' <small>ukončený</small>':'')+'</td><td>'+(a?'<b>'+minTxt(a.tau)+'</b> <small>± '+Math.max(1,Math.round(a.ci))+'</small>':'<small>málo dát</small>')+'</td><td>'+tt(r.rise)+'</td><td>'+tt(r.fall)+'</td><td>'
+    +(r.sh?(r.sh.hi-r.sh.lo>2?minTxt(r.sh.lo)+' až '+minTxt(r.sh.hi):minTxt(r.sh.L)):'–')+'</td><td>'+(a?(a.a>=0?'+':'−')+dsp(Math.abs(a.a)):'–')+'</td><td>'+r.n+' <small>('+r.up+' / '+r.dn+')</small></td></tr>';
+  });
+  el.innerHTML=h+'</table>';
+ }catch(e){el.textContent='Chyba výpočtu: '+e.message}
+}
+
 // ---------- ukončené senzory: výsledky za obdobie, keď boli v teste ----------
 let ENDROWS=[];
 function endedCalc(){
@@ -592,7 +679,7 @@ function render(fromSlider){
 }
 const sched=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
 function save(){try{F.forEach(f=>S[f]=$(f).value);S.anRef=$('anRef').value;S.hid=[...HID];localStorage.setItem('cgm2',JSON.stringify(S))}catch(e){}}
-function refresh(){build();setChartData();stats();analyze();endedCalc();render()} // prepočet z načítaných dát, bez sťahovania
+function refresh(){build();setChartData();stats();analyze();bloodLag();endedCalc();render()} // prepočet z načítaných dát, bez sťahovania
 
 async function tick(){
  try{
