@@ -68,6 +68,13 @@
  .tg{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
  .tg.off{opacity:.45}
  .tg:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
+ #sumBox{margin-top:8px}
+ #sumBox .tb{margin-top:6px}
+ #sumBox td{vertical-align:top}
+ #sumBox table{white-space:normal}
+ #sumBox td{padding:5px 6px}
+ #sumBox b,#sumBox td:first-child{white-space:nowrap}
+ .note a{color:#8ab4f8}
  .r{display:flex;gap:8px;flex-wrap:wrap}.r>div{flex:1;min-width:120px}
  label{display:block;font-size:13px;margin:6px 0 2px;color:var(--mut)}
  select{width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #345;background:var(--bg);color:#eee;font:inherit}
@@ -76,6 +83,10 @@
 <body><div class="w">
 <h1>Porovnanie CGM senzorov</h1>
 <div class="sub" id="sub"></div>
+<details open id="sumBox" hidden><summary>Prehľad senzorov</summary>
+ <div class="tb" id="sumT"></div>
+ <div class="note">MARD = presnosť voči krvi z prsta bez prvých 24 h, v zátvorke počet meraní. Oneskorenie voči krvi: o koľko minút senzor ukazuje zmenu neskôr ako krv (± = približne 95 % interval). Životnosť = koľko dní senzor vydržal v percentách životnosti, ktorú uvádza výrobca; pri bežiacom senzore priebežne, pri ukončenom je uvedený dôvod ukončenia. Podrobnosti sú v <a href="#endBox">tabuľke výsledkov</a> na konci stránky.</div>
+</details>
 <div id="trial" hidden><b>Skúšobný pohľad.</b> Zobrazené sú posledné 3 dni zo všetkých pripojených zdrojov, bez ohľadu na štart senzora. Do výsledkov testu sa tento pohľad neráta.</div>
 <div class="cards" id="cards"></div>
 <div class="hint" id="wait" hidden></div>
@@ -150,14 +161,14 @@ const SENS=[
  {id:'l2p', name:'Libre 2 Plus',  short:'Libre 2+', color:'#e8eaed',life:15,  src:'f'},
  {id:'ican',name:'iCan i6',       short:'iCan i6',  color:'#0e8f80',life:null,src:'g'},
  {id:'hippo',name:'Hippo H1',     short:'Hippo',    color:'#e640c0',life:14,  src:'h'},
- {id:'g6',  name:'Dexcom G6',     short:'G6',       color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57)}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
+ {id:'g6',  name:'Dexcom G6',     short:'G6',       color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57),stop:'vyradený z testu'}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
  // ---- senzory prvého testu. file = súbor s uloženou kópiou dát (data/<file>.json) namiesto src; test:1 = skupina v tabuľke výsledkov;
  // ref = senzor nosený v tom istom čase, voči ktorému sa v tabuľke výsledkov ráta relatívne oneskorenie (bez ref platí referencia zvolená v analýze).
  // Farba je rovnaká ako pri tom istom type senzora v teste 2; v čase sa neprekrývajú.
- {id:'t1gs3', name:'Sibionics GS3',   short:'GS3 T1',   color:'#59bbfb',life:14,test:1,file:'a',flt:true,ref:'t1g6',start:T1.from,end:T1.end},
- {id:'t1g6',  name:'Dexcom G6',       short:'G6 T1',    color:'#c8741a',life:10,test:1,file:'b',ref:'t1g6',start:T1.from,end:T1.end},
- {id:'t1one1',name:'Dexcom ONE+ č. 1',short:'ONE+ č. 1',color:'#8e71f5',life:10,test:1,file:'c',sn:'7247',ref:'t1g6',start:Date.UTC(2026,10,10,17,30),end:Date.UTC(2026,10,13,11,12,25)}, // štart 10. 11. ~18:30 (odhad); posledná hodnota 13. 11. 12:12, pravdepodobne chybný kus
- {id:'t1one2',name:'Dexcom ONE+ č. 2',short:'ONE+ č. 2',color:'#8e71f5',life:10,test:1,file:'c',sn:'1580',ref:'t1g6',start:Date.UTC(2026,10,13,11,18,56),end:T1.end}, // prvá hodnota 13. 11. 12:48, štart o 30 min skôr (zahrievanie)
+ {id:'t1gs3', name:'Sibionics GS3',   short:'GS3 T1',   color:'#59bbfb',life:14,test:1,file:'a',flt:true,ref:'t1g6',start:T1.from,end:T1.end,stop:'koniec testu 1'},
+ {id:'t1g6',  name:'Dexcom G6',       short:'G6 T1',    color:'#c8741a',life:10,test:1,file:'b',ref:'t1g6',start:T1.from,end:T1.end,stop:'koniec testu 1'},
+ {id:'t1one1',name:'Dexcom ONE+ č. 1',short:'ONE+ č. 1',color:'#8e71f5',life:10,test:1,file:'c',sn:'7247',ref:'t1g6',start:Date.UTC(2026,10,10,17,30),end:Date.UTC(2026,10,13,11,12,25),stop:'pravdepodobne chybný kus'}, // štart 10. 11. ~18:30 (odhad); posledná hodnota 13. 11. 12:12, pravdepodobne chybný kus
+ {id:'t1one2',name:'Dexcom ONE+ č. 2',short:'ONE+ č. 2',color:'#8e71f5',life:10,test:1,file:'c',sn:'1580',ref:'t1g6',start:Date.UTC(2026,10,13,11,18,56),end:T1.end,stop:'koniec testu 1'}, // prvá hodnota 13. 11. 12:48, štart o 30 min skôr (zahrievanie)
 ];
 const START=SENS.some(s=>s.start)?Math.min(...SENS.filter(s=>s.start).map(s=>s.start)):null; // začiatok dát = štart prvého bežiaceho senzora; null = nebeží nič
 const REF_DEFAULT='gs3';
@@ -681,7 +692,7 @@ function resultsCalc(){
   }catch(e){}
   return r;
  });
- resultsDraw();
+ resultsDraw();summaryDraw();
 }
 function resultsDraw(){
  $('endBox').hidden=!ROWS.length;if(!ROWS.length)return;
@@ -703,6 +714,20 @@ function resultsDraw(){
   });
  });
  $('endT').innerHTML=h+'</table>';
+}
+
+function summaryDraw(){ // stručný prehľad v úvode stránky: MARD, oneskorenie voči krvi, dosiahnutá životnosť
+ $('sumBox').hidden=!ROWS.length;if(!ROWS.length)return;
+ const now=NOW(),rows=ROWS.slice().sort((p,q)=>fin(p.s)-fin(q.s)||(q.s.test||2)-(p.s.test||2)||p.s.start-q.s.start); // bežiace hore, potom test 2, potom test 1
+ let h='<table><tr><th>Senzor</th><th>MARD</th><th>Oneskorenie<br>voči krvi</th><th>Životnosť</th></tr>';
+ rows.forEach(r=>{
+  const s=r.s,f=fin(s),a=r.m.a,bl=r.bl&&r.bl.all,d=((f?s.end:now)-s.start)/864e5;
+  h+='<tr><td>'+dot(s)+s.short+(f?'':' <small>beží</small>')+'</td>'
+   +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b> <small>('+a.n+')</small>':'<small>–</small>')+'</td>'
+   +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(r.bl):'<small>'+(r.bl&&r.bl.n?'málo dát':'–')+'</small>')+'</td>'
+   +'<td>'+(s.life?'<b>'+Math.round(d/s.life*100)+' %</b><br><small>'+num(d,1)+' z '+s.life+' dní'+(f?(s.stop?'<br>'+s.stop:''):'')+'</small>':'<small>'+num(d,1)+' dní · životnosť neuvedená</small>')+'</td></tr>';
+ });
+ $('sumT').innerHTML=h+'</table>';
 }
 
 // ---------- zobrazenie ----------
