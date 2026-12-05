@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ktorý senzor otestovať ako ďalší? | Diabetes s rozumom</title>
+<meta name="description" content="Hlasujte, ktorý CGM senzor nasadím do testu ako ďalší. Výsledky sa zobrazujú naživo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ktorý senzor otestovať ako ďalší? Rozhodnite vy 🗳️">
+<meta property="og:description" content="Jeden klik, výsledky naživo. Víťaz ide do testu CGM senzorov hneď po skončení hlasovania.">
+<meta property="og:url" content="https://romcoloop.github.io/cgm-porovnanie/anketa/">
+<meta property="og:image" content="https://romcoloop.github.io/cgm-porovnanie/anketa/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="sk_SK">
+<style>
+ :root{--bg:#0f1419;--surf:#1a222c;--line:#2a3440;--tx:#e6e6e6;--mut:#9aa7b0;--acc:#8ab4f8}
+ body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--tx)}
+ .w{max-width:640px;margin:0 auto;padding:16px 12px 40px}
+ h1{font-size:22px;margin:8px 0 4px;line-height:1.25}
+ .sub{font-size:14px;color:var(--mut);margin-bottom:14px;line-height:1.45}
+ .sub a,.note a{color:var(--acc)}
+ #dl{font-size:13px;color:var(--mut);background:var(--surf);border-radius:10px;padding:8px 12px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+ #dl b{color:var(--tx);font-weight:600}
+ .opts{display:grid;gap:8px}
+ .o{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;
+    background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:12px;padding:14px 14px;cursor:pointer;
+    transition:border-color .15s,transform .05s}
+ .o:hover{border-color:var(--k)}
+ .o:active{transform:scale(.99)}
+ .o:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ .o[disabled]{cursor:default}
+ .o .bar{position:absolute;inset:0 auto 0 0;width:0;background:var(--k);opacity:.18;transition:width .6s ease}
+ .o .nm{position:relative;flex:1;font-size:16px;font-weight:600}
+ .o .nm small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px}
+ .o .pc{position:relative;font-size:15px;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+ .o .pc b{color:var(--tx);font-size:17px}
+ .o.me{border-color:var(--k);box-shadow:0 0 0 1px var(--k) inset}
+ .o .ck{position:relative;font-size:13px;color:var(--k);font-weight:600;white-space:nowrap}
+ #msg{min-height:20px;font-size:14px;margin:12px 0 0;line-height:1.45}
+ #msg.err{color:#ff8a65}
+ .lk{font:inherit;color:var(--acc);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+ .note{font-size:12px;color:var(--mut);margin-top:22px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+ .cta{display:block;text-align:center;margin-top:18px;background:#24476e;color:#fff;text-decoration:none;border-radius:10px;padding:12px;font-weight:600}
+</style>
+</head>
+<body><div class="w">
+<h1>Ktorý senzor mám otestovať ako ďalší? 🗳️</h1>
+<div class="sub">Testujem CGM senzory pri živote so slučkou: presnosť voči krvi z prsta aj to, ako rýchlo senzor zachytí stúpanie a klesanie glykémie. Ďalší senzor do testu vyberiete vy. Hlasovať sa dá jedným klikom, kým hlasovanie beží, svoj hlas môžete zmeniť.</div>
+<div id="dl">Načítavam…</div>
+<div class="opts" id="opts"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="peek"></div>
+<a class="cta" href="../test2/">Pozrieť grafy z testu senzorov →</a>
+<div class="note">Hlasovanie je anonymné, neukladá sa meno ani e-mail. Jedno zariadenie má jeden hlas. Výsledky sa zobrazia po zahlasovaní.<br>Diabetes s rozumom · <a href="../test2/">romcoloop.github.io/cgm-porovnanie</a></div>
+</div>
+<script>
+const API='https://cgm-proxy.krajcovicroman.workers.dev/poll/senzor1';
+// Poradie a farby ako na stránke testu. id musí sedieť s workerom.
+const OPT=[
+ {id:'g7',   name:'Dexcom G7 / ONE+', note:'', color:'#8e71f5'},
+ {id:'g6',   name:'Dexcom G6',        note:'',              color:'#c8741a'},
+ {id:'ins',  name:'Instara',          note:'',                    color:'#b9e769'},
+ {id:'syai', name:'Syai',             note:'',                    color:'#f89bb6'},
+ {id:'l2p',  name:'Libre 2 Plus',     note:'',              color:'#e8eaed'},
+ {id:'ican', name:'iCan i6',          note:'',                    color:'#0e8f80'},
+ {id:'hippo',name:'Hippo H1',         note:'',              color:'#e640c0'},
+];
+const $=s=>document.querySelector(s);
+let voter=null;
+try{voter=localStorage.getItem('cgmVoter');if(!voter){voter=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('cgmVoter',voter)}}catch(e){}
+if(!voter){const m=document.cookie.match(/cgmVoter=([\w-]+)/);voter=m?m[1]:String(Math.random()).slice(2)+Date.now();document.cookie='cgmVoter='+voter+';max-age=31536000;path=/;SameSite=Lax'}
+
+let st={counts:{},total:0,ends:0,mine:null,open:true},showRes=false,busy=false;
+const fmtEnd=t=>new Date(t).toLocaleString('sk-SK',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Bratislava'});
+const hlasy=n=>n===1?'hlas':(n>=2&&n<=4?'hlasy':'hlasov');
+
+function render(){
+ const res=showRes||st.mine||!st.open;
+ $('#dl').innerHTML=st.open
+  ?'Hlasovanie beží do <b>'+fmtEnd(st.ends)+'</b>'+(res?' · spolu <b>'+st.total+'</b> '+hlasy(st.total):'')
+  :'Hlasovanie skončilo '+fmtEnd(st.ends)+' · spolu <b>'+st.total+'</b> '+hlasy(st.total);
+ const max=Math.max(1,...OPT.map(o=>st.counts[o.id]||0));
+ $('#opts').innerHTML=OPT.map(o=>{
+  const n=st.counts[o.id]||0,p=st.total?Math.round(100*n/st.total):0,me=st.mine===o.id;
+  const lead=!st.open&&n===max&&n>0;
+  return '<button class="o'+(me?' me':'')+'" style="--k:'+o.color+'" data-id="'+o.id+'" type="button"'+(st.open?'':' disabled')+
+   ' aria-pressed="'+me+'"><span class="bar" style="width:'+(res?p:0)+'%"></span>'+
+   '<span class="nm">'+o.name+(lead?' 🏆':'')+(o.note?'<small>'+o.note+'</small>':'')+'</span>'+
+   (me?'<span class="ck">✓ váš hlas</span>':'')+
+   (res?'<span class="pc"><b>'+p+' %</b> · '+n+'</span>':'')+'</button>';
+ }).join('');
+ $('#peek').innerHTML=(!res&&st.open)?'<button class="lk" type="button" id="pk">Zobraziť priebežné výsledky bez hlasovania</button>':'';
+ const pk=$('#pk'); if(pk) pk.onclick=()=>{showRes=true;render()};
+}
+
+async function load(){
+ try{
+  const r=await fetch(API+'?voter='+encodeURIComponent(voter),{cache:'no-store'});
+  if(!r.ok) throw 0;
+  st=await r.json(); render();
+ }catch(e){$('#dl').textContent='Výsledky sa nepodarilo načítať. Skúste obnoviť stránku.'}
+}
+
+$('#opts').addEventListener('click',async e=>{
+ const b=e.target.closest('.o'); if(!b||busy||!st.open) return;
+ const id=b.dataset.id; if(id===st.mine) return;
+ busy=true; $('#msg').className=''; $('#msg').textContent='Ukladám hlas…';
+ try{
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({voter,choice:id})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(/\s/.test(j.error||'')?j.error:'Hlas sa nepodarilo uložiť. Skúste to znova.');
+  const changed=!!st.mine; st=j; render();
+  $('#msg').textContent=(changed?'Hlas zmenený. ':'Ďakujem za hlas! ')+'Víťaza nasadím hneď po skončení hlasovania. Pošlite anketu ďalej, nech rozhodne čo najviac ľudí. 🙏';
+ }catch(err){$('#msg').className='err';$('#msg').textContent=err.message||'Hlas sa nepodarilo uložiť.'}
+ busy=false;
+});
+
+load(); setInterval(()=>{if(!document.hidden&&!busy)load()},30000);
+</script>
+</body>
+</html>
