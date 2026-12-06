@@ -153,6 +153,8 @@ const TESTS=[{n:2,label:'Test 2 · od 23. 11. 2026'},{n:1,label:'Test 1 · 6. �
 // flt:true = čiara senzora sa v grafe predvolene vyhladzuje filtrom (surové dáta ostávajú tenkou čiarou pod ňou; štatistiky sú vždy zo surových).
 // Voliteľné: end (senzor skončil skôr), dev (časť názvu "device", ak dva senzory zdieľajú jeden zdroj), sn (výrobné číslo senzora, zobrazí sa pri názve a v tabuľke ukončených).
 // sn netreba zadávať, ak ho appka posiela s dátami: stránka si ho zoberie sama z poľa "device" (napr. Juggluco „nGS3-3CA0S9" → 3CA0S9). Zadané sn má prednosť.
+// from = dáta senzora sa berú až od tohto času (zdieľaný zdroj, napr. Nightscout slučky: AAPS doň pred týmto časom posielal iný senzor).
+// wait:true = senzor je nasadený (start = čas nasadenia), ale jeho dáta sa zo zdroja ešte neberú; karta ukáže „čaká na dáta". Keď príde prvá hodnota, wait zmazať a doplniť from.
 const SENS=[
  {id:'one', name:'Dexcom ONE+',   short:'ONE+',     color:'#8e71f5',life:10,  src:'c'},
  {id:'ins', name:'Instara',       short:'Instara',  color:'#b9e769',life:null,src:'d'},
@@ -161,7 +163,8 @@ const SENS=[
  {id:'l2p', name:'Libre 2 Plus',  short:'Libre 2+', color:'#e8eaed',life:15,  src:'f'},
  {id:'ican',name:'iCan i6',       short:'iCan i6',  color:'#0e8f80',life:null,src:'g'},
  {id:'hippo',name:'Hippo H1',     short:'Hippo',    color:'#e640c0',life:14,  src:'h'},
- {id:'g6',  name:'Dexcom G6',     short:'G6',       color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57),stop:'vyradený z testu'}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
+ {id:'g6',  name:'Dexcom G6 č. 1',short:'G6 č. 1',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57),stop:'vyradený z testu'}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
+ {id:'g6b', name:'Dexcom G6 č. 2',short:'G6 č. 2',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,11,6,9,45),wait:true}, // nasadený 6. 12. ~10:45, zahrieva sa 2 h; dáta pôjdu BYODA → AAPS → Nightscout slučky. Do prepnutia AAPS na G6 tam chodí GS3, preto wait; po prvej hodnote G6 doplniť from
  // ---- senzory prvého testu. file = súbor s uloženou kópiou dát (data/<file>.json) namiesto src; test:1 = skupina v tabuľke výsledkov;
  // ref = senzor nosený v tom istom čase, voči ktorému sa v tabuľke výsledkov ráta relatívne oneskorenie (bez ref platí referencia zvolená v analýze).
  // Farba je rovnaká ako pri tom istom type senzora v teste 2; v čase sa neprekrývajú.
@@ -189,7 +192,7 @@ const HID=new Set(Array.isArray(S.hid)?S.hid:[]);
 const NOW=()=>END||Date.now();
 // Skúšobný pohľad (?skuska=1): posledné 3 dni zo všetkých zdrojov bez ohľadu na štart senzora. Slúži na overenie, že dáta z nového zdroja tečú.
 const TRIAL=new URLSearchParams(location.search).has('skuska')&&!END;
-const floorOf=s=>s.file?s.start:Math.max(s.start,FROM||0); // FROM platí len pre senzory testu 2
+const floorOf=s=>s.file?s.start:s.wait?Infinity:Math.max(s.start,FROM||0,s.from||0); // FROM platí len pre senzory testu 2; senzor s wait zatiaľ nemá žiadne dáta
 const T0=TRIAL?Math.floor((Date.now()-72*36e5)/60e3)*60e3:START==null?null:Math.min(...SENS.filter(s=>s.start).map(floorOf)); // od kedy sa berú dáta
 const st0=s=>TRIAL?T0:s.start;     // štart senzora: vek na karte, prvých 24 h
 const lo0=s=>TRIAL?T0:floorOf(s);  // odkedy sa dáta senzora zobrazujú a rátajú
@@ -756,7 +759,7 @@ function cards(){
   $('a_'+s.id).style.color=l&&!TRIAL&&!f&&s.life&&days>s.life?'var(--warn)':'';
   $('v_'+s.id).textContent=l?fmt(l.y):'–';
   const old=l&&!END&&!f&&now-l.x>15*60e3;
-  $('t_'+s.id).textContent=l?(f?dt(l.x):old?'naposledy '+(now-l.x>20*36e5?dt(l.x):hm(l.x)):hm(l.x)):' ';
+  $('t_'+s.id).textContent=l?(f?dt(l.x):old?'naposledy '+(now-l.x>20*36e5?dt(l.x):hm(l.x)):hm(l.x)):s.wait&&!TRIAL?'nasadený '+dt(s.start):' ';
   $('t_'+s.id).style.color=old?'var(--warn)':'';
  });
 }
@@ -782,9 +785,10 @@ async function tick(){
   RUN=true;cardsSync();if($('live').hidden){$('live').hidden=false;$('st').className='';chart.resize()}
   const t0=NOW(),bySrc={},errs=[],wait=[];
   const act=SENS.filter(on),old=act.filter(s=>s.file&&!cache[s.id]); // uložená kópia prvého testu sa načíta len raz
-  act.forEach(s=>{if(!s.file&&!bySrc[s.src])bySrc[s.src]=getSgv(s.src,fromFor(s))});
+  act.forEach(s=>{if(!s.file&&!s.wait&&!bySrc[s.src])bySrc[s.src]=getSgv(s.src,fromFor(s))});
   await Promise.allSettled(Object.values(bySrc).concat(old.map(s=>fileGet(s.file))));
   for(const s of act){
+   if(s.wait)continue; // nasadený senzor, ktorého dáta sa ešte neberú
    try{
     if(s.file){if(!cache[s.id])merge(s,await fileGet(s.file))}
     else{const arr=await bySrc[s.src];if(arr==null)wait.push(s.short);else{merge(s,arr);last[s.src]=t0}}
@@ -801,7 +805,7 @@ async function tick(){
 }
 function start(){
  const all=SENS.filter(s=>s.start&&on(s)),run=all.filter(s=>!fin(s)).sort((a,b)=>a.start-b.start);
- const head=all.length?[run.length?'Beží: '+run.map(s=>s.short+' od '+dt(s.start)).join(', '):'Práve nebeží žiadny senzor',TRIAL?'':'graf od '+dm(T0)+' (test 1 aj test 2)',TRIAL?'':'<a href="#endBox">Výsledky všetkých senzorov ('+all.length+')</a>'].filter(Boolean).join(' · '):PLAN?'Štart testu: '+PLAN:'';
+ const head=all.length?[run.length?'Beží: '+run.map(s=>s.short+' od '+dt(s.start)+(s.wait&&!TRIAL?' (čaká na dáta)':'')).join(', '):'Práve nebeží žiadny senzor',TRIAL?'':'graf od '+dm(T0)+' (test 1 aj test 2)',TRIAL?'':'<a href="#endBox">Výsledky všetkých senzorov ('+all.filter(s=>!s.wait).length+')</a>'].filter(Boolean).join(' · '):PLAN?'Štart testu: '+PLAN:'';
  $('sub').innerHTML=(head?head+' · ':'')+'<a href="../">Pôvodná stránka prvého testu</a>';
  $('jmp').hidden=TRIAL;$('jmp').innerHTML='Prejsť na: '+JUMPS.map((j,i)=>'<button type="button" class="lk" data-j="'+i+'">'+j.text+'</button>').join(' · ');
  $('trial').hidden=!TRIAL;
