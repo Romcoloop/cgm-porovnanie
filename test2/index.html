@@ -164,7 +164,7 @@ const SENS=[
  {id:'ican',name:'iCan i6',       short:'iCan i6',  color:'#0e8f80',life:null,src:'g'},
  {id:'hippo',name:'Hippo H1',     short:'Hippo',    color:'#e640c0',life:14,  src:'h'},
  {id:'g6',  name:'Dexcom G6 č. 1',short:'G6 č. 1',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57),stop:'vyradený z testu'}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
- {id:'g6b', name:'Dexcom G6 č. 2',short:'G6 č. 2',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,11,6,9,45),wait:true}, // nasadený 6. 12. ~10:45, zahrieva sa 2 h; dáta pôjdu BYODA → AAPS → Nightscout slučky. Do prepnutia AAPS na G6 tam chodí GS3, preto wait; po prvej hodnote G6 doplniť from
+ {id:'g6b', name:'Dexcom G6 č. 2',short:'G6 č. 2',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,11,6,8,29),from:Date.UTC(2026,11,6,10,31,30)}, // prvá hodnota v Nightscoute 6. 12. 11:28:54 → štart 9:29 (2 h zahrievanie); BYODA → AAPS → Nightscout slučky. from 11:31:30: o 11:31 prišla do Nightscoutu ešte posledná hodnota GS3
  // ---- senzory prvého testu. file = súbor s uloženou kópiou dát (data/<file>.json) namiesto src; test:1 = skupina v tabuľke výsledkov;
  // ref = senzor nosený v tom istom čase, voči ktorému sa v tabuľke výsledkov ráta relatívne oneskorenie (bez ref platí referencia zvolená v analýze).
  // Farba je rovnaká ako pri tom istom type senzora v teste 2; v čase sa neprekrývajú.
