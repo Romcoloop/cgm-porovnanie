@@ -68,12 +68,22 @@
  .tg{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
  .tg.off{opacity:.45}
  .tg:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
- #sumBox{margin-top:8px}
- #sumBox .tb{margin-top:6px}
- #sumBox td{vertical-align:top}
- #sumBox table{white-space:normal}
- #sumBox td{padding:5px 6px}
- #sumBox b,#sumBox td:first-child{white-space:nowrap}
+ #resBox{margin-top:14px;background:var(--surf);border-radius:10px;padding:10px}
+ #resBox h2{font-size:16px;margin:0 0 6px}
+ .refRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+ .refRow label{margin:0}
+ .refRow select{width:auto;flex:1;min-width:150px;padding:6px}
+ #resT table{white-space:normal}
+ #resT td{vertical-align:top;padding:6px}
+ #resT b,#resT td:first-child{white-space:nowrap}
+ #resT tr.rw{cursor:pointer}
+ #resT tr.rw:hover td{background:#202a35}
+ #resT tr.rw.hid td:first-child{opacity:.45}
+ #resT .ar{display:inline-block;width:12px;color:var(--mut);font-size:11px}
+ #resT tr.det td{background:#141b23;padding:8px 10px 10px}
+ .dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px}
+ .dl dt{color:var(--mut)}.dl dd{margin:0;white-space:normal}
+ .tgb{margin-top:8px;padding:6px 12px;border-radius:6px;border:0;background:#345;color:#eee;font:inherit;font-size:12px;cursor:pointer}
  .note a{color:#8ab4f8}
  .r{display:flex;gap:8px;flex-wrap:wrap}.r>div{flex:1;min-width:120px}
  label{display:block;font-size:13px;margin:6px 0 2px;color:var(--mut)}
@@ -83,10 +93,6 @@
 <body><div class="w">
 <h1>Porovnanie CGM senzorov</h1>
 <div class="sub" id="sub"></div>
-<details open id="sumBox" hidden><summary>Prehľad senzorov</summary>
- <div class="tb" id="sumT"></div>
- <div class="note">MARD = presnosť voči krvi z prsta bez prvých 24 h, v zátvorke počet meraní. Oneskorenie voči krvi: o koľko minút senzor ukazuje zmenu neskôr ako krv (± = približne 95 % interval). Životnosť = koľko dní senzor vydržal v percentách životnosti, ktorú uvádza výrobca; pri bežiacom senzore priebežne, pri ukončenom je uvedený dôvod ukončenia. Podrobnosti sú v <a href="#endBox">tabuľke výsledkov</a> na konci stránky.</div>
-</details>
 <div id="trial" hidden><b>Skúšobný pohľad.</b> Zobrazené sú posledné 3 dni zo všetkých pripojených zdrojov, bez ohľadu na štart senzora. Do výsledkov testu sa tento pohľad neráta.</div>
 <div class="cards" id="cards"></div>
 <div class="hint" id="wait" hidden></div>
@@ -99,36 +105,29 @@
 <div id="jmp"></div>
 </div>
 <div id="st"></div>
-<details open><summary>Presnosť voči krvi z prsta (MARD)</summary>
- <div class="tb" id="pair"><span style="color:var(--mut)">Štatistika sa zobrazí, keď budú merania z prsta.</span></div>
- <div class="note">MARD = priemerná absolútna odchýlka senzora od merania z prsta. Berie sa najbližšia hodnota senzora do 5 minút. Hlavný stĺpec je bez prvých 24 hodín po nasadení, tie sú uvedené zvlášť. Dve merania z prsta do 3 minút sa rátajú ako jedno, ich priemerom.</div>
-</details>
-<details open><summary>Merania z krvi vs senzory</summary>
- <div class="tb" id="bList"><span style="color:var(--mut)">Zatiaľ žiadne merania z prsta.</span></div>
- <div class="note">V zátvorke je odchýlka senzora od krvi. Hviezdička * = meranie v prvých 24 h senzora. Zobrazené sú merania z obdobia, ktoré je práve v grafe.</div>
-</details>
-<details open><summary>Analýza rýchlosti reakcie</summary>
- <div class="r">
-  <div><label for="anRef">Referenčný senzor</label><select id="anRef"></select></div>
-  <div><label for="anWin">Obdobie</label><select id="anWin"><option value="24">Posledných 24 h</option><option value="48">Posledných 48 h</option><option value="96">Posledné 4 dni</option><option value="all" selected>Všetko</option></select></div>
- </div>
- <div id="anOut" style="font-size:13px;margin-top:8px"><span style="color:var(--mut)">Na analýzu treba dáta aspoň z dvoch senzorov.</span></div>
-</details>
-<details open><summary>Oneskorenie voči krvi z prsta</summary>
- <div class="tb" id="blOut"><span style="color:var(--mut)">Výpočet sa zobrazí, keď budú merania z prsta.</span></div>
- <div class="note">Každý senzor sa hodnotí sám voči meraniam z prsta, preto sa dajú porovnať aj senzory, ktoré neboli nasadené v rovnakom čase. Oneskorený senzor ukazuje pri náraste menej a pri poklese viac ako krv, a tento rozdiel rastie s rýchlosťou zmeny: oneskorenie je sklon tejto závislosti (± = približne 95 % interval). Rýchlosť zmeny sa berie z krivky senzora vyhladenej v okne ± 5 minút, aby šum senzora výsledok neskracoval. <span class="wn">⚠</span> = výsledok sa po vynechaní jediného merania zmení o viac než 2 minúty, treba ho brať s rezervou. Kontrola posunom = o koľko minút treba krivku senzora posunúť, aby sa s krvou zhodovala najlepšie (rozsah = posuny takmer rovnako dobré); ak sa od oneskorenia výrazne líši, dát je ešte málo. Meranie pri zmene = glykémia sa menila aspoň o 0,05 mmol/L za minútu. Číslo sa zobrazí až pri 15 meraniach, z toho aspoň 6 pri zmene, zvlášť pri náraste a pri poklese až od 10 meraní v danom smere; prvých 24 h po nasadení sa vynecháva. Odchýlka senzora od krvi sa ráta zo surových dát.</div>
-</details>
-<details open><summary>Nastavenia</summary>
+<details id="setBox"><summary>Nastavenia grafu</summary>
  <div class="r">
   <div><label for="unit">Jednotky</label><select id="unit"><option value="mmol">mmol/L</option><option value="mg">mg/dL</option></select></div>
   <div><label for="hrs">Okno (hod.)</label><select id="hrs"><option>3</option><option selected>6</option><option>12</option><option>24</option><option>72</option><option>168</option></select></div>
   <div><label for="sflt" id="sfltL">Filter GS3 (graf)</label><select id="sflt"><option value="avg" selected>Priemer (AAPS Average)</option><option value="exp">Exponenciálny (AAPS)</option><option value="raw">Surové dáta</option></select></div>
  </div>
- <div class="note">Filter mení len čiaru v grafe a hodnotu odčítanú ťuknutím do grafu. MARD, tabuľka meraní z krvi aj analýza sa vždy rátajú zo surových dát.</div>
+ <div class="note">Filter mení len čiaru v grafe a hodnotu odčítanú ťuknutím do grafu. Všetky výsledky sa rátajú zo surových dát.</div>
 </details>
-<details open id="endBox" hidden><summary>Výsledky všetkých senzorov</summary>
- <div class="tb" id="endT"></div>
- <div class="note">Výsledky každého senzora za obdobie, keď bol v teste; pri bežiacich senzoroch sú priebežné. MARD a Ø odchýlka sú voči meraniam z prsta, bez prvých 24 h po nasadení. Oneskorenie voči krvi sa ráta pre každý senzor samostatne (rovnako ako v sekcii vyššie, ± = približne 95 % interval), preto sa dá porovnať aj medzi senzormi, ktoré neboli nasadené v rovnakom čase. Oneskorenie voči inému senzoru je relatívne porovnanie so senzorom noseným v tom istom čase (+ = senzor reaguje neskôr), bez prvých 24 h po nasadení; pri senzoroch nosených naraz je presnejšie než oneskorenie voči krvi. Ťuknutím na názov senzor v grafe skryješ alebo zobrazíš.</div>
+<section id="resBox" hidden>
+ <h2>Výsledky senzorov</h2>
+ <div class="refRow"><label for="anRef">Oneskorenie voči inému senzoru počítať voči</label><select id="anRef"></select></div>
+ <div class="tb" id="resT"></div>
+ <div class="note">MARD = presnosť voči krvi z prsta bez prvých 24 h po nasadení, v zátvorke počet meraní. Oneskorenie voči krvi = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). Pri bežiacich senzoroch sú výsledky priebežné. <b>Ťuknutím na riadok senzora</b> zobrazíš podrobnosti a môžeš ho skryť alebo zobraziť v grafe.</div>
+</section>
+<details id="bBox"><summary>Merania z krvi vs senzory</summary>
+ <div class="tb" id="bList"><span style="color:var(--mut)">Zatiaľ žiadne merania z prsta.</span></div>
+ <div class="note">V zátvorke je odchýlka senzora od krvi. Hviezdička * = meranie v prvých 24 h senzora. Zobrazené sú merania z obdobia, ktoré je práve v grafe.</div>
+</details>
+<details id="metBox"><summary>Ako sa výsledky rátajú</summary>
+ <div class="note"><b>MARD</b> = priemerná absolútna odchýlka senzora od merania z prsta. Berie sa najbližšia hodnota senzora do 5 minút. Hlavné číslo je bez prvých 24 hodín po nasadení, tie sú v podrobnostiach zvlášť. Dve merania z prsta do 3 minút sa rátajú ako jedno, ich priemerom. Ø odchýlka = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv.</div>
+ <div class="note"><b>Oneskorenie voči krvi.</b> Každý senzor sa hodnotí sám voči meraniam z prsta, preto sa dajú porovnať aj senzory, ktoré neboli nasadené v rovnakom čase. Oneskorený senzor ukazuje pri náraste menej a pri poklese viac ako krv, a tento rozdiel rastie s rýchlosťou zmeny: oneskorenie je sklon tejto závislosti (± = približne 95 % interval). Rýchlosť zmeny sa berie z krivky senzora vyhladenej v okne ± 5 minút, aby šum senzora výsledok neskracoval. <span class="wn">⚠</span> = výsledok sa po vynechaní jediného merania zmení o viac než 2 minúty, treba ho brať s rezervou. Kontrola posunom = o koľko minút treba krivku senzora posunúť, aby sa s krvou zhodovala najlepšie (rozsah = posuny takmer rovnako dobré); ak sa od oneskorenia výrazne líši, dát je ešte málo. Meranie pri zmene = glykémia sa menila aspoň o 0,05 mmol/L za minútu. Číslo sa zobrazí až pri 15 meraniach, z toho aspoň 6 pri zmene, zvlášť pri náraste a pri poklese až od 10 meraní v danom smere; prvých 24 h po nasadení sa vynecháva. Odchýlka senzora od krvi sa ráta zo surových dát.</div>
+ <div class="note"><b>Oneskorenie voči inému senzoru</b> = o koľko minút treba posunúť senzor, aby sa najlepšie zhodoval so senzorom noseným v tom istom čase (+ = reaguje neskôr, − = skôr). Je to relatívne porovnanie, nie oneskorenie voči skutočnej glykémii; pri senzoroch nosených naraz je presnejšie než oneskorenie voči krvi. Ráta sa za celé spoločné obdobie bez prvých 24 h po nasadení. Nárast/pád = úseky, kde sa referencia mení rýchlejšie ako 0,05 mmol/L/min. Senzory prvého testu sa porovnávajú s Dexcom G6 z prvého testu, bežiace senzory so senzorom zvoleným nad tabuľkou. σ rozdielu = rozptyl rozdielu medzi senzormi bez posunu a s posunom.</div>
+ <div class="note"><b>Životnosť</b> = koľko dní senzor vydržal, z počtu dní, ktorý uvádza výrobca; pri ukončenom senzore je uvedený dôvod ukončenia.</div>
 </details>
 </div>
 <script>
@@ -185,7 +184,7 @@ const JUMPS=[{text:'začiatok testu 1',t:T1.from,edge:'start'},{text:'koniec tes
 // ======================================================
 
 const MG=18.0182;
-const F=['unit','hrs','sflt','anWin'];
+const F=['unit','hrs','sflt'];
 let S={};try{S=JSON.parse(localStorage.getItem('cgm2')||'{}')||{}}catch(e){}
 F.forEach(f=>{if(S[f]!=null)$(f).value=S[f]});
 const HID=new Set(Array.isArray(S.hid)?S.hid:[]);
@@ -416,15 +415,6 @@ function snAuto(d){ // z poľa "device" vyberie označenie senzora; všeobecný 
 }
 const snOf=s=>s.sn||(SN[s.id]?SN[s.id].sn:'');
 const snTxt=s=>snOf(s)?' <small>v. č. '+snOf(s)+'</small>':'';
-function stats(){
- const el=$('pair'),rows=withData().filter(live).map(s=>Object.assign({s},mardOf(s)));
- if(!bloodAll.length||!rows.length){el.innerHTML='<span style="color:var(--mut)">Štatistika sa zobrazí, keď budú merania z prsta.</span>';return}
- let h='<table><tr><th>Senzor</th><th>MARD</th><th>Ø odchýlka</th><th>Počet meraní</th><th>Prvých 24 h<br><small>MARD (počet)</small></th></tr>';
- rows.forEach(r=>{
-  h+='<tr><td>'+dot(r.s)+r.s.name+snTxt(r.s)+'</td><td>'+(r.a?'<b>'+num(r.a.mard,1)+' %</b>':'–')+'</td><td>'+(r.a?sg(r.a.bias):'–')+'</td><td>'+(r.a?r.a.n:0)+'</td><td>'+(r.b?num(r.b.mard,1)+' % ('+r.b.n+')':'–')+'</td></tr>';
- });
- el.innerHTML=h+'</table>';
-}
 function bloodTable(r){
  const act=withData().filter(s=>(live(s)&&r.end>=lo0(s))||near(DATA[s.id],(r.start+r.end)/2,(r.end-r.start)/2)),blood=bloodAll.filter(p=>p.t>=r.start&&p.t<=r.end); // bežiaci senzor od svojho štartu, ukončený len v období, keď mal dáta
  if(!blood.length){$('bList').innerHTML='<span style="color:var(--mut)">V zobrazenom období nie sú žiadne merania z prsta.</span>';return}
@@ -521,53 +511,7 @@ function refOptions(){ // ponuka referenčného senzora = bežiace senzory, ktor
  el.value=act.some(s=>s.id===want)?want:act.some(s=>s.id===REF_DEFAULT)?REF_DEFAULT:(act[0]?act[0].id:'');
  el.dataset.key=key;
 }
-function analyze(){
- const out=$('anOut');
- try{
-  refOptions();
-  const act=anPool();
-  if(act.length<2){out.innerHTML='<span style="color:var(--mut)">Na analýzu treba dáta aspoň z dvoch bežiacich senzorov.'+(SENS.some(fin)?' Výsledky ukončených senzorov sú v tabuľke dolu.':'')+'</span>';return}
-  const ref=act.find(s=>s.id===$('anRef').value)||act[0],others=act.filter(s=>s!==ref);
-  const now=NOW(),w=$('anWin').value;
-  let t0=w==='all'?T0:now-(+w)*36e5;t0=Math.floor(Math.max(t0,T0,Math.min(...act.map(lo0)),now-21*864e5)/60e3)*60e3;
-  const n=Math.floor((now-t0)/60e3)+1;
-  const R=anSeries(ref,t0,n),slope=anSlope(R);
-  const rise=new Uint8Array(n),fall=new Uint8Array(n);
-  for(let m=0;m<n;m++){if(slope[m]>AN_THR)rise[m]=1;else if(slope[m]<-AN_THR)fall[m]=1}
-  const evs=anEvents(R,slope),rx=evs.map(ev=>anCross(R,ev));
-  const res=others.map(s=>{
-   const O=anSeries(s,t0,n),os=anSlope(O);
-   let c=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;
-   for(let m=0;m<n;m++){const x=slope[m],y=os[m];if(Number.isFinite(x)&&Number.isFinite(y)){c++;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y}}
-   const cor=c>60?(c*sxy-sx*sy)/Math.sqrt((c*sxx-sx*sx)*(c*syy-sy*sy)):NaN;
-   const ox=evs.map(ev=>anCross(O,ev));
-   const dts=d=>ox.map((o,i)=>o&&rx[i]&&evs[i].sg===d?o.t-rx[i].t:null).filter(x=>x!=null);
-   return{s,ox,all:anLag(R,O,null,120),up:anLag(R,O,rise,30),dn:anLag(R,O,fall,30),cor,upE:dts(1),dnE:dts(-1)};
-  });
-  const sc=s=>dot(s)+s.name;
-  let h='<div style="color:var(--mut);margin-bottom:6px">Referencia: '+sc(ref)+' · obdobie od '+dt(t0)+' · udalostí (rýchla zmena ≥ '+dsp(1.5)+' '+(mm()?'mmol/L':'mg/dL')+'): '+evs.length+'</div>';
-  h+='<div class="tb"><table><tr><th>Senzor</th><th>Oneskorenie celkom</th><th>pri náraste</th><th>pri páde</th><th>σ rozdielu<br><small>bez posunu → s posunom</small></th><th>Ø rozdiel</th><th>korelácia sklonov</th><th>medián z udalostí<br><small>nárast / pád, orientačne</small></th></tr>';
-  res.forEach(r=>{
-   const a=r.all;
-   h+='<tr><td>'+sc(r.s)+'</td><td><b>'+lagTxt(a)+'</b></td><td>'+lagTxt(r.up)+(r.up?' <small>('+r.up.n+' min)</small>':'')+'</td><td>'+lagTxt(r.dn)+(r.dn?' <small>('+r.dn.n+' min)</small>':'')+'</td><td>'
-    +(a?dsp(a.sd0)+' → '+dsp(a.sd):'–')+'</td><td>'+(a?(-a.bias>=0?'+':'−')+dsp(Math.abs(a.bias)):'–')+'</td><td>'+(Number.isFinite(r.cor)?num(r.cor,2):'–')+'</td><td>'
-    +(r.upE.length?minTxt(med(r.upE)):'–')+' / '+(r.dnE.length?minTxt(med(r.dnE)):'–')+'</td></tr>';
-  });
-  h+='</table></div>';
-  if(res.every(r=>!r.all))h+='<div class="note">Zatiaľ málo prekrývajúcich sa dát. Analýza vynecháva prvých 24 h po nasadení každého senzora.</div>';
-  if(evs.length){
-   h+='<div class="note" style="margin-top:10px">Posledné udalosti: kedy senzor dosiahol 50 % zmeny oproti referencii (+ = neskôr) a veľkosť zmeny voči referencii.</div><div class="tb"><table><tr><th>Udalosť</th><th>Zmena ref.</th>'+res.map(r=>'<th>'+dot(r.s)+r.s.short+'</th>').join('')+'</tr>';
-   evs.map((ev,i)=>i).reverse().slice(0,15).forEach(i=>{
-    const ev=evs[i],x=rx[i];
-    h+='<tr><td>'+(ev.sg>0?'▲ ':'▼ ')+dt(t0+ev.s*60e3)+'</td><td>'+(x?(ev.sg>0?'+':'−')+dsp(x.amp):'–')+'</td>'
-     +res.map(r=>{const o=r.ox[i];return '<td>'+(o&&x?minTxt(o.t-x.t)+' · '+Math.round(o.amp/x.amp*100)+' %':'–')+'</td>'}).join('')+'</tr>';
-   });
-   h+='</table></div>';
-  }
-  h+='<div class="note">Oneskorenie = o koľko minút treba posunúť senzor, aby sa najlepšie zhodoval s referenciou (+ = senzor reaguje neskôr, − = skôr). Ide o relatívne porovnanie medzi senzormi, nie o oneskorenie voči skutočnej glykémii. Nárast/pád = úseky, kde sa referencia mení rýchlejšie ako 0,05 mmol/L/min. Čísla sú spoľahlivé až pri desiatkach takýchto úsekov; prvých 24 h po nasadení každého senzora sa vždy vynecháva.</div>';
-  out.innerHTML=h;
- }catch(e){out.textContent='Chyba analýzy: '+e.message}
-}
+function analyze(){refOptions()} // ponuka referenčného senzora nad tabuľkou výsledkov
 
 // ---------- oneskorenie voči krvi z prsta (každý senzor samostatne, netreba súčasné nosenie) ----------
 // Senzor oneskorený o τ minút ukazuje pri zmene rýchlosťou R približne hodnotu krvi spred τ minút: chyba E = S − K ≈ a − τ·R.
@@ -653,23 +597,7 @@ function blCalc(s){ // páry „meranie z prsta + senzor" za celé obdobie senzo
 }
 let BLR={}; // výsledok blCalc podľa id senzora; používa ho aj tabuľka výsledkov
 const blWarn=r=>r&&r.all&&r.inf?' <span class="wn" title="Bez merania z '+dt(r.inf.t)+' by vyšlo '+minTxt(r.all.tau+r.inf.d)+'">⚠</span>':''; // výsledok stojí na jednom meraní
-function bloodLag(){
- const el=$('blOut');
- try{
-  BLR={};
-  const rows=withData().map(blCalc);rows.forEach(r=>{BLR[r.s.id]=r});
-  if(!bloodAll.length||!rows.length){el.innerHTML='<span style="color:var(--mut)">Výpočet sa zobrazí, keď budú merania z prsta.</span>';return}
-  const tt=f=>f?minTxt(f.tau)+' <small>± '+Math.max(1,Math.round(f.ci))+'</small>':'–';
-  let h='<table><tr><th>Senzor</th><th>Oneskorenie voči krvi</th><th>pri náraste</th><th>pri poklese</th><th>Kontrola posunom</th><th>Stály posun</th><th>Počet meraní<br><small>z toho pri zmene ▲ / ▼</small></th></tr>';
-  rows.forEach(r=>{
-   const a=r.all;
-   h+='<tr><td>'+dot(r.s)+r.s.name+(r.s.test===1?' <small>test 1</small>':fin(r.s)?' <small>ukončený</small>':'')+'</td><td>'+(a?'<b>'+minTxt(a.tau)+'</b> <small>± '+Math.max(1,Math.round(a.ci))+'</small>'+blWarn(r):'<small>málo dát</small>')+'</td><td>'+tt(r.rise)+'</td><td>'+tt(r.fall)+'</td><td>'
-    +(r.sh?(r.sh.hi-r.sh.lo>2?minTxt(r.sh.lo)+' až '+minTxt(r.sh.hi):minTxt(r.sh.L)):'–')+'</td><td>'+(a?(a.a>=0?'+':'−')+dsp(Math.abs(a.a)):'–')+'</td><td>'+r.n+' <small>('+r.up+' / '+r.dn+')</small></td></tr>';
-  });
-  const w=rows.filter(r=>r.all&&r.inf);
-  el.innerHTML=h+'</table>'+(w.length?'<div class="note">'+w.map(r=>'<span class="wn">⚠</span> '+r.s.name+(r.s.test===1?' (test 1)':'')+': bez merania z '+dt(r.inf.t)+' by vyšlo '+minTxt(r.all.tau+r.inf.d)+'.').join(' ')+'</div>':'');
- }catch(e){el.textContent='Chyba výpočtu: '+e.message}
-}
+function bloodLag(){BLR={};withData().forEach(s=>{try{BLR[s.id]=blCalc(s)}catch(e){}})} // výsledky používa tabuľka výsledkov
 
 // ---------- výsledky všetkých senzorov: bežiace aj ukončené, oba testy ----------
 let ROWS=[];
@@ -695,42 +623,44 @@ function resultsCalc(){
   }catch(e){}
   return r;
  });
- resultsDraw();summaryDraw();
+ resultsDraw();
 }
+const OPEN=new Set(); // rozbalené podrobnosti v tabuľke výsledkov
 function resultsDraw(){
- $('endBox').hidden=!ROWS.length;if(!ROWS.length)return;
- const anySn=ROWS.some(r=>snOf(r.s)),now=NOW();
- let h='<table><tr><th>Senzor</th>'+(anySn?'<th>Výrobné<br>číslo</th>':'')+'<th>Nasadený – ukončený</th><th>Dní</th><th>MARD</th><th>Ø odchýlka</th><th>Počet<br>meraní</th><th>Prvých 24 h<br><small>MARD (počet)</small></th><th>Oneskorenie<br>voči krvi</th><th>Oneskorenie voči<br>inému senzoru<br><small>celkom (nárast / pád)</small></th></tr>';
+ $('resBox').hidden=!ROWS.length;if(!ROWS.length)return;
+ const now=NOW(),tt=f=>f?minTxt(f.tau)+' <small>± '+Math.max(1,Math.round(f.ci))+'</small>':'–';
+ let h='<table><tr><th>Senzor</th><th>MARD</th><th>Oneskorenie<br>voči krvi</th><th>Dní</th></tr>';
  TESTS.forEach(t=>{
-  const rows=ROWS.filter(r=>(r.s.test||2)===t.n).sort((p,q)=>fin(p.s)-fin(q.s)); // bežiace senzory hore
+  const rows=ROWS.filter(r=>(r.s.test||2)===t.n).sort((p,q)=>fin(p.s)-fin(q.s)||q.s.start-p.s.start); // bežiace hore, potom od najnovšieho
   if(!rows.length)return;
-  h+='<tr class="grp"><td colspan="'+(anySn?10:9)+'">'+t.label+'</td></tr>';
+  h+='<tr class="grp"><td colspan="4">'+t.label+'</td></tr>';
   rows.forEach(r=>{
-   const s=r.s,a=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),bl=r.bl&&r.bl.all,lag=r.lag&&r.lag.all;
-   h+='<tr><td><button type="button" class="tg'+(off?' off':'')+'" data-id="'+s.id+'" aria-pressed="'+!off+'" title="Skryť alebo zobraziť v grafe">'+dot(s)+s.name+'</button>'+(f?'':' <small>beží</small>')+'</td>'
-    +(anySn?'<td>'+(snOf(s)||'–')+'</td>':'')
-    +'<td>'+dt(s.start)+' – '+(f?dt(s.end):'beží')+(lo0(s)>s.start?'<br><small>dáta v teste od '+dt(lo0(s))+'</small>':'')+'</td>'
-    +'<td>'+num(((f?s.end:now)-s.start)/864e5,1)+(s.life?' / '+s.life:'')+'</td>'
-    +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b>':'–')+'</td><td>'+(a?sg(a.bias):'–')+'</td><td>'+(a?a.n:0)+'</td><td>'+(b?num(b.mard,1)+' % ('+b.n+')':'–')+'</td>'
-    +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(r.bl):r.bl&&r.bl.n?'<small>málo dát</small>':'–')+'</td>'
-    +'<td>'+(lag?'<b>'+lagTxt(lag)+'</b> <small>('+lagTxt(r.lag.up)+' / '+lagTxt(r.lag.dn)+')<br>voči '+r.ref.short+'</small>':r.ref===s?'<small>referencia</small>':'–')+'</td></tr>';
+   const s=r.s,a=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=((f?s.end:now)-s.start)/864e5;
+   h+='<tr class="rw'+(off?' hid':'')+'" data-x="'+s.id+'" tabindex="0" aria-expanded="'+op+'"><td><span class="ar">'+(op?'▼':'▶')+'</span>'+dot(s)+s.short+(f?'':' <small>beží</small>')+'</td>'
+    +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b> <small>('+a.n+')</small>':'<small>–</small>')+'</td>'
+    +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(B):'<small>'+(B&&B.n?'málo dát':'–')+'</small>')+'</td>'
+    +'<td>'+num(d,1)+(s.life?' / '+s.life:'')+(f&&s.stop?'<br><small>'+s.stop+'</small>':'')+'</td></tr>';
+   if(!op)return;
+   const it=[];const add=(k,v)=>it.push('<dt>'+k+'</dt><dd>'+v+'</dd>');
+   add('Senzor',s.name);
+   if(snOf(s))add('Výrobné číslo',snOf(s));
+   add('Nasadený – ukončený',dt(s.start)+' – '+(f?dt(s.end):'beží')+(lo0(s)>s.start?'<br><small>dáta v teste od '+dt(lo0(s))+'</small>':''));
+   add('Životnosť',s.life?Math.round(d/s.life*100)+' % <small>('+num(d,1)+' z '+s.life+' dní)</small>':'neuvedená');
+   add('MARD prvých 24 h',b?num(b.mard,1)+' % <small>('+b.n+' meraní)</small>':'–');
+   add('Ø odchýlka voči krvi',a?sg(a.bias)+' '+(mm()?'mmol/L':'mg/dL'):'–');
+   add('Oneskorenie voči krvi<br><small>pri náraste / pri poklese</small>',tt(B&&B.rise)+' / '+tt(B&&B.fall));
+   if(B&&B.n)add('Merania pre oneskorenie',B.n+' <small>(pri zmene ▲ '+B.up+' / ▼ '+B.dn+')</small>');
+   if(bl){
+    add('Kontrola posunom',B.sh?(B.sh.hi-B.sh.lo>2?minTxt(B.sh.lo)+' až '+minTxt(B.sh.hi):minTxt(B.sh.L)):'–');
+    add('Stály posun voči krvi',(bl.a>=0?'+':'−')+dsp(Math.abs(bl.a))+' '+(mm()?'mmol/L':'mg/dL'));
+    if(B.inf)add('<span class="wn">⚠</span> Pozor','bez merania z '+dt(B.inf.t)+' by vyšlo '+minTxt(bl.tau+B.inf.d));
+   }
+   if(r.ref===s)add('Oneskorenie voči inému senzoru','referencia');
+   else if(r.ref)add('Oneskorenie voči '+r.ref.short+'<br><small>celkom (nárast / pád)</small>',lag?'<b>'+lagTxt(lag)+'</b> <small>('+lagTxt(r.lag.up)+' / '+lagTxt(r.lag.dn)+')</small><br><small>σ rozdielu '+dsp(lag.sd0)+' → '+dsp(lag.sd)+'</small>':'<small>málo spoločných dát</small>');
+   h+='<tr class="det"><td colspan="4"><dl class="dl">'+it.join('')+'</dl><button type="button" class="tgb" data-id="'+s.id+'">'+(off?'Zobraziť v grafe':'Skryť v grafe')+'</button></td></tr>';
   });
  });
- $('endT').innerHTML=h+'</table>';
-}
-
-function summaryDraw(){ // stručný prehľad v úvode stránky: MARD, oneskorenie voči krvi, dosiahnutá životnosť
- $('sumBox').hidden=!ROWS.length;if(!ROWS.length)return;
- const now=NOW(),rows=ROWS.slice().sort((p,q)=>fin(p.s)-fin(q.s)||(q.s.test||2)-(p.s.test||2)||p.s.start-q.s.start); // bežiace hore, potom test 2, potom test 1
- let h='<table><tr><th>Senzor</th><th>MARD</th><th>Oneskorenie<br>voči krvi</th><th>Životnosť</th></tr>';
- rows.forEach(r=>{
-  const s=r.s,f=fin(s),a=r.m.a,bl=r.bl&&r.bl.all,d=((f?s.end:now)-s.start)/864e5;
-  h+='<tr><td>'+dot(s)+s.short+(f?'':' <small>beží</small>')+'</td>'
-   +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b> <small>('+a.n+')</small>':'<small>–</small>')+'</td>'
-   +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(r.bl):'<small>'+(r.bl&&r.bl.n?'málo dát':'–')+'</small>')+'</td>'
-   +'<td>'+(s.life?'<b>'+Math.round(d/s.life*100)+' %</b><br><small>'+num(d,1)+' z '+s.life+' dní'+(f?(s.stop?'<br>'+s.stop:''):'')+'</small>':'<small>'+num(d,1)+' dní · životnosť neuvedená</small>')+'</td></tr>';
- });
- $('sumT').innerHTML=h+'</table>';
+ $('resT').innerHTML=h+'</table>';
 }
 
 // ---------- zobrazenie ----------
@@ -774,7 +704,7 @@ function render(fromSlider){
 }
 const sched=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
 function save(){try{F.forEach(f=>S[f]=$(f).value);S.anRef=$('anRef').value;S.hid=[...HID];localStorage.setItem('cgm2',JSON.stringify(S))}catch(e){}}
-function refresh(){build();setChartData();stats();analyze();bloodLag();resultsCalc();render()} // prepočet z načítaných dát, bez sťahovania
+function refresh(){build();setChartData();analyze();bloodLag();resultsCalc();render()} // prepočet z načítaných dát, bez sťahovania
 
 async function tick(){
  try{
@@ -805,7 +735,7 @@ async function tick(){
 }
 function start(){
  const all=SENS.filter(s=>s.start&&on(s)),run=all.filter(s=>!fin(s)).sort((a,b)=>a.start-b.start);
- const head=all.length?[run.length?'Beží: '+run.map(s=>s.short+' od '+dt(s.start)+(s.wait&&!TRIAL?' (čaká na dáta)':'')).join(', '):'Práve nebeží žiadny senzor',TRIAL?'':'graf od '+dm(T0)+' (test 1 aj test 2)',TRIAL?'':'<a href="#endBox">Výsledky všetkých senzorov ('+all.filter(s=>!s.wait).length+')</a>'].filter(Boolean).join(' · '):PLAN?'Štart testu: '+PLAN:'';
+ const head=all.length?[run.length?'Beží: '+run.map(s=>s.short+' od '+dt(s.start)+(s.wait&&!TRIAL?' (čaká na dáta)':'')).join(', '):'Práve nebeží žiadny senzor',TRIAL?'':'graf od '+dm(T0)+' (test 1 aj test 2)',TRIAL?'':'<a href="#resBox">Výsledky senzorov ('+all.filter(s=>!s.wait).length+')</a>'].filter(Boolean).join(' · '):PLAN?'Štart testu: '+PLAN:'';
  $('sub').innerHTML=(head?head+' · ':'')+'<a href="../">Pôvodná stránka prvého testu</a>';
  $('jmp').hidden=TRIAL;$('jmp').innerHTML='Prejsť na: '+JUMPS.map((j,i)=>'<button type="button" class="lk" data-j="'+i+'">'+j.text+'</button>').join(' · ');
  $('trial').hidden=!TRIAL;
@@ -832,8 +762,10 @@ $('jmp').onclick=e=>{const b=e.target.closest('button[data-j]'),j=b&&JUMPS[+b.da
  cv.addEventListener('pointerup',e=>{if(d&&!d.moved)setCross(e);d=null});
  cv.addEventListener('pointercancel',()=>{d=null});
 })();
-$('anRef').onchange=()=>{save();analyze();resultsCalc()};$('anWin').onchange=()=>{save();analyze()};
-$('endT').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)toggle(b.dataset.id)};
+$('anRef').onchange=()=>{save();resultsCalc()};
+$('resT').onclick=e=>{const b=e.target.closest('button[data-id]');if(b){toggle(b.dataset.id);return}
+ const r=e.target.closest('tr[data-x]');if(!r)return;const id=r.dataset.x;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);resultsDraw()};
+$('resT').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-x]')){e.preventDefault();e.target.click()}};
 $('unit').onchange=()=>{save();mk();if(RUN)refresh()};
 $('sflt').onchange=()=>{save();if(chart&&RUN){setChartData();render()}};
 $('hrs').onchange=()=>{save();render()};
