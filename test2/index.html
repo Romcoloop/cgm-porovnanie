@@ -162,7 +162,7 @@ const SENS=[
  {id:'gs3', name:'Sibionics GS3', short:'GS3',      color:'#59bbfb',life:14,  src:'a',flt:true,start:Date.UTC(2026,10,23,18,6),end:Date.UTC(2026,11,6,10,11),stop:'ukončený pre šum'}, // prvá hodnota 23. 11. 19:06; ukončený 6. 12. 11:11 (12,7. deň), dáta už veľmi zašumené
  {id:'l2p', name:'Libre 2 Plus',  short:'Libre 2+', color:'#e8eaed',life:15,  src:'f'},
  {id:'ican',name:'iCan i6',       short:'iCan i6',  color:'#0e8f80',life:null,src:'g',start:Date.UTC(2026,11,9,14,51,32)}, // prvá hodnota 9. 12. 15:51:32; JugglucoNG → worker /up/g, device = výrobné číslo 9JX00070101
- {id:'hippo',name:'Hippo H1',     short:'Hippo',    color:'#e640c0',life:14,  src:'h'},
+ {id:'hippo',name:'Hippo H1',     short:'Hippo',    color:'#e640c0',life:14,  src:'h',start:Date.UTC(2026,11,9,15,37,45)}, // prvá hodnota 9. 12. 16:37:45; appka Hippo → xDrip (Sync Follower) → worker /up/h, device „xDrip-Follower“; hodnoty zatiaľ po 6 min
  {id:'g6',  name:'Dexcom G6 č. 1',short:'G6 č. 1',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57),stop:'vyradený z testu'}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
  {id:'g6b', name:'Dexcom G6 č. 2',short:'G6 č. 2',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,11,6,8,29),from:Date.UTC(2026,11,6,10,31,30),end:Date.UTC(2026,11,9,13,59,30),stop:'vyradený, zle reaguje na zmeny'}, // posledná hodnota G6 9. 12. 14:59:11; od 14:59:52 posiela AAPS do Nightscoutu slučky Syai Tag (ten sa na stránke berie z kanála e, z kanála b nie); // prvá hodnota v Nightscoute 6. 12. 11:28:54 → štart 9:29 (2 h zahrievanie); BYODA → AAPS → Nightscout slučky. from 11:31:30: o 11:31 prišla do Nightscoutu ešte posledná hodnota GS3
  // ---- senzory prvého testu. file = súbor s uloženou kópiou dát (data/<file>.json) namiesto src; test:1 = skupina v tabuľke výsledkov;
@@ -182,6 +182,7 @@ const NOTES=[ // zvislé poznámky v grafe: {t:Date.UTC(...),text:'...'}; merani
  {t:Date.UTC(2026,10,25,18,26),text:'Kalibrácia G6'}, // 25. 11. 19:26
  {t:Date.UTC(2026,11,8,12,46),text:'Syai Ultra vyradený'}, // 8. 12. 13:46, náhrada Syai Tag
  {t:Date.UTC(2026,11,8,15,59,52),text:'Syai Tag: nový senzor'}, // 8. 12. 16:59, prvá hodnota
+ {t:Date.UTC(2026,11,9,15,37,45),text:'Hippo H1: nový senzor'}, // 9. 12. 16:37, prvá hodnota
  {t:Date.UTC(2026,11,9,14,51,32),text:'iCan i6: nový senzor'}, // 9. 12. 15:51, prvá hodnota
  {t:Date.UTC(2026,11,9,13,59,30),text:'G6 č. 2 vyradený, AAPS: Syai Tag'}, // 9. 12. 14:59, AAPS prepnutý z BYODA (G6) na Syai
 ];
