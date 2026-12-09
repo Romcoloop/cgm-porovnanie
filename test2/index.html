@@ -109,9 +109,9 @@
  <div class="r">
   <div><label for="unit">Jednotky</label><select id="unit"><option value="mmol">mmol/L</option><option value="mg">mg/dL</option></select></div>
   <div><label for="hrs">Okno (hod.)</label><select id="hrs"><option>3</option><option selected>6</option><option>12</option><option>24</option><option>72</option><option>168</option></select></div>
-  <div><label for="sflt" id="sfltL">Filter GS3 (graf)</label><select id="sflt"><option value="avg" selected>Priemer (AAPS Average)</option><option value="exp">Exponenciálny (AAPS)</option><option value="raw">Surové dáta</option></select></div>
+  <div id="sfltBox"><label for="sflt" id="sfltL">Filter GS3 (graf)</label><select id="sflt"><option value="avg" selected>Priemer (AAPS Average)</option><option value="exp">Exponenciálny (AAPS)</option><option value="raw">Surové dáta</option></select></div>
  </div>
- <div class="note">Filter mení len čiaru v grafe a hodnotu odčítanú ťuknutím do grafu. Všetky výsledky sa rátajú zo surových dát.</div>
+ <div class="note" id="sfltNote">Filter mení len čiaru v grafe a hodnotu odčítanú ťuknutím do grafu. Všetky výsledky sa rátajú zo surových dát.</div>
 </details>
 <section id="resBox" hidden>
  <h2>Výsledky senzorov</h2>
@@ -391,7 +391,7 @@ function setChartData(){
   if(s.flt){const raw=chart.data.datasets[r++];raw.data=f?d:[];raw.hidden=HID.has(s.id);if(f&&d.length&&!HID.has(s.id))shown.push(fam(s))}
  });
  chart.data.datasets[SENS.length].data=bloodAll.map(p=>({x:p.t,y:toU(p.mg)}));
- $('fltNote').textContent=shown.length?' Čiara '+uniq(shown).join(', ')+' je vyhladená filtrom, surové hodnoty sú tenká čiara pod ňou.':'';
+ $('fltNote').textContent=shown.length&&FLT.some(live)?' Čiara '+uniq(shown).join(', ')+' je vyhladená filtrom, surové hodnoty sú tenká čiara pod ňou.':'';
 }
 const shownAt=(s,t)=>near(chart.data.datasets[SENS.indexOf(s)].data,t,5*60e3); // hodnota tak, ako je nakreslená v grafe
 function near(arr,t,w){ // arr zoradené podľa x; najbližší bod do vzdialenosti w
@@ -743,7 +743,7 @@ function start(){
  $('sub').innerHTML=(head?head+' · ':'')+'<a href="../">Pôvodná stránka prvého testu</a>';
  $('jmp').hidden=TRIAL;$('jmp').innerHTML='Prejsť na: '+JUMPS.map((j,i)=>'<button type="button" class="lk" data-j="'+i+'">'+j.text+'</button>').join(' · ');
  $('trial').hidden=!TRIAL;
- $('sfltL').textContent='Filter '+(uniq(FLT.map(fam)).join(', ')||'–')+' (graf)';$('sflt').disabled=!FLT.length;
+ $('sfltL').textContent='Filter '+(uniq(FLT.map(fam)).join(', ')||'–')+' (graf)';$('sflt').disabled=!FLT.length;$('sfltBox').hidden=$('sfltNote').hidden=!FLT.some(live); // poznámka a voľba filtra len kým beží senzor s filtrom (GS3 je ukončený)
  cardsSync();mk();$('nn').textContent=END?'Koniec':'Teraz';
  clearInterval(timer);tick();if(!END)timer=setInterval(tick,60000);
 }
