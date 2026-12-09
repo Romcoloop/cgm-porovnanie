@@ -117,7 +117,7 @@
  <h2>Výsledky senzorov</h2>
  <div class="refRow"><label for="anRef">Oneskorenie voči inému senzoru počítať voči</label><select id="anRef"></select></div>
  <div class="tb" id="resT"></div>
- <div class="note">MARD = presnosť voči krvi z prsta bez prvých 24 h po nasadení, v zátvorke počet meraní. Oneskorenie voči krvi = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). Pri bežiacich senzoroch sú výsledky priebežné. <b>Ťuknutím na riadok senzora</b> zobrazíš podrobnosti a môžeš ho skryť alebo zobraziť v grafe.</div>
+ <div class="note">MARD = presnosť voči krvi z prsta bez prvých 24 h po nasadení, v zátvorke počet meraní. Kým senzor nemá merania po prvom dni, ukáže sa MARD prvých 24 h (s označením). Oneskorenie voči krvi = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). Pri bežiacich senzoroch sú výsledky priebežné. <b>Ťuknutím na riadok senzora</b> zobrazíš podrobnosti a môžeš ho skryť alebo zobraziť v grafe.</div>
 </section>
 <details id="bBox"><summary>Merania z krvi vs senzory</summary>
  <div class="tb" id="bList"><span style="color:var(--mut)">Zatiaľ žiadne merania z prsta.</span></div>
@@ -640,7 +640,7 @@ function resultsDraw(){
   rows.forEach(r=>{
    const s=r.s,a=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=((f?s.end:now)-s.start)/864e5;
    h+='<tr class="rw'+(off?' hid':'')+'" data-x="'+s.id+'" tabindex="0" aria-expanded="'+op+'"><td><span class="ar">'+(op?'▼':'▶')+'</span>'+dot(s)+s.short+(f?'':' <small>beží</small>')+'</td>'
-    +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b> <small>('+a.n+')</small>':'<small>–</small>')+'</td>'
+    +'<td>'+(a?'<b>'+num(a.mard,1)+' %</b> <small>('+a.n+')</small>':b?num(b.mard,1)+' % <small>('+b.n+')<br>prvých 24 h</small>':'<small>–</small>')+'</td>' // kým senzor nemá merania po prvom dni, ukáže sa MARD prvých 24 h (nie tučne, s označením)
     +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(B):'<small>'+(B&&B.n?'málo dát':'–')+'</small>')+'</td>'
     +'<td>'+num(d,1)+(s.life?' / '+s.life:'')+(f&&s.stop?'<br><small>'+s.stop+'</small>':'')+'</td></tr>';
    if(!op)return;
