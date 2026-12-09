@@ -117,14 +117,14 @@
  <h2>Výsledky senzorov</h2>
  <div class="refRow"><label for="anRef">Oneskorenie voči inému senzoru počítať voči</label><select id="anRef"></select></div>
  <div class="tb" id="resT"></div>
- <div class="note">MARD = presnosť voči krvi z prsta od nasadenia senzora, v zátvorke počet meraní. Oneskorenie voči krvi = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). Pri bežiacich senzoroch sú výsledky priebežné. <b>Ťuknutím na riadok senzora</b> zobrazíš podrobnosti a môžeš ho skryť alebo zobraziť v grafe.</div>
+ <div class="note">MARD = presnosť voči krvi z prsta, v zátvorke počet meraní. Pri senzoroch od Dexcom G6 č. 2 a Syai Tag sa ráta od nasadenia, pri starších bez prvých 24 h po nasadení. Oneskorenie voči krvi = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). Pri bežiacich senzoroch sú výsledky priebežné. <b>Ťuknutím na riadok senzora</b> zobrazíš podrobnosti a môžeš ho skryť alebo zobraziť v grafe.</div>
 </section>
 <details id="bBox"><summary>Merania z krvi vs senzory</summary>
  <div class="tb" id="bList"><span style="color:var(--mut)">Zatiaľ žiadne merania z prsta.</span></div>
  <div class="note">V zátvorke je odchýlka senzora od krvi. Hviezdička * = meranie v prvých 24 h senzora. Zobrazené sú merania z obdobia, ktoré je práve v grafe.</div>
 </details>
 <details id="metBox"><summary>Ako sa výsledky rátajú</summary>
- <div class="note"><b>MARD</b> = priemerná absolútna odchýlka senzora od merania z prsta. Berie sa najbližšia hodnota senzora do 5 minút. Hlavné číslo zahŕňa všetky merania od nasadenia; v podrobnostiach je zvlášť prvých 24 hodín a obdobie po nich. Dve merania z prsta do 3 minút sa rátajú ako jedno, ich priemerom. Ø odchýlka = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv.</div>
+ <div class="note"><b>MARD</b> = priemerná absolútna odchýlka senzora od merania z prsta. Berie sa najbližšia hodnota senzora do 5 minút. Od Dexcom G6 č. 2 a Syai Tag (8. 12. 2026) zahŕňa hlavné číslo všetky merania od nasadenia a v podrobnostiach je zvlášť prvých 24 hodín aj obdobie po nich. Pri starších senzoroch je hlavné číslo bez prvých 24 hodín po nasadení, tie sú v podrobnostiach zvlášť. Dve merania z prsta do 3 minút sa rátajú ako jedno, ich priemerom. Ø odchýlka = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv.</div>
  <div class="note"><b>Oneskorenie voči krvi.</b> Každý senzor sa hodnotí sám voči meraniam z prsta, preto sa dajú porovnať aj senzory, ktoré neboli nasadené v rovnakom čase. Oneskorený senzor ukazuje pri náraste menej a pri poklese viac ako krv, a tento rozdiel rastie s rýchlosťou zmeny: oneskorenie je sklon tejto závislosti (± = približne 95 % interval). Rýchlosť zmeny sa berie z krivky senzora vyhladenej v okne ± 5 minút, aby šum senzora výsledok neskracoval. <span class="wn">⚠</span> = výsledok sa po vynechaní jediného merania zmení o viac než 2 minúty, treba ho brať s rezervou. Kontrola posunom = o koľko minút treba krivku senzora posunúť, aby sa s krvou zhodovala najlepšie (rozsah = posuny takmer rovnako dobré); ak sa od oneskorenia výrazne líši, dát je ešte málo. Meranie pri zmene = glykémia sa menila aspoň o 0,05 mmol/L za minútu. Číslo sa zobrazí až pri 15 meraniach, z toho aspoň 6 pri zmene, zvlášť pri náraste a pri poklese až od 10 meraní v danom smere; prvých 24 h po nasadení sa vynecháva. Odchýlka senzora od krvi sa ráta zo surových dát.</div>
  <div class="note"><b>Oneskorenie voči inému senzoru</b> = o koľko minút treba posunúť senzor, aby sa najlepšie zhodoval so senzorom noseným v tom istom čase (+ = reaguje neskôr, − = skôr). Je to relatívne porovnanie, nie oneskorenie voči skutočnej glykémii; pri senzoroch nosených naraz je presnejšie než oneskorenie voči krvi. Ráta sa za celé spoločné obdobie bez prvých 24 h po nasadení. Nárast/pád = úseky, kde sa referencia mení rýchlejšie ako 0,05 mmol/L/min. Senzory prvého testu sa porovnávajú s Dexcom G6 z prvého testu, bežiace senzory so senzorom zvoleným nad tabuľkou. σ rozdielu = rozptyl rozdielu medzi senzormi bez posunu a s posunom.</div>
  <div class="note"><b>Životnosť</b> = koľko dní senzor vydržal, z počtu dní, ktorý uvádza výrobca; pri ukončenom senzore je uvedený dôvod ukončenia.</div>
@@ -164,7 +164,7 @@ const SENS=[
  {id:'ican',name:'iCan i6',       short:'iCan i6',  color:'#0e8f80',life:null,src:'g'},
  {id:'hippo',name:'Hippo H1',     short:'Hippo',    color:'#e640c0',life:14,  src:'h'},
  {id:'g6',  name:'Dexcom G6 č. 1',short:'G6 č. 1',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,10,20,14,34),end:Date.UTC(2026,10,25,19,57),stop:'vyradený z testu'}, // prvá hodnota 20. 11. 15:34 (po 2 h zahrievaní); ukončený 25. 11. 20:57, AAPS odvtedy posiela do tohto Nightscoutu GS3
- {id:'g6b', name:'Dexcom G6 č. 2',short:'G6 č. 2',  color:'#c8741a',life:10,  src:'b',start:Date.UTC(2026,11,6,8,29),from:Date.UTC(2026,11,6,10,31,30)}, // prvá hodnota v Nightscoute 6. 12. 11:28:54 → štart 9:29 (2 h zahrievanie); BYODA → AAPS → Nightscout slučky. from 11:31:30: o 11:31 prišla do Nightscoutu ešte posledná hodnota GS3
+ {id:'g6b', name:'Dexcom G6 č. 2',short:'G6 č. 2',  color:'#c8741a',life:10,  src:'b',mard0:true,start:Date.UTC(2026,11,6,8,29),from:Date.UTC(2026,11,6,10,31,30)}, // prvá hodnota v Nightscoute 6. 12. 11:28:54 → štart 9:29 (2 h zahrievanie); BYODA → AAPS → Nightscout slučky. from 11:31:30: o 11:31 prišla do Nightscoutu ešte posledná hodnota GS3
  // ---- senzory prvého testu. file = súbor s uloženou kópiou dát (data/<file>.json) namiesto src; test:1 = skupina v tabuľke výsledkov;
  // ref = senzor nosený v tom istom čase, voči ktorému sa v tabuľke výsledkov ráta relatívne oneskorenie (bez ref platí referencia zvolená v analýze).
  // Farba je rovnaká ako pri tom istom type senzora v teste 2; v čase sa neprekrývajú.
@@ -175,6 +175,8 @@ const SENS=[
 ];
 const START=SENS.some(s=>s.start)?Math.min(...SENS.filter(s=>s.start).map(s=>s.start)):null; // začiatok dát = štart prvého bežiaceho senzora; null = nebeží nič
 const REF_DEFAULT='gs3';
+const MARD0=Date.UTC(2026,11,7,23,0); // od 8. 12. 2026: senzor nasadený od tohto dňa (alebo s mard0:true) má hlavný MARD od nasadenia vrátane prvých 24 h; starší senzory ostávajú bez prvých 24 h
+const mard0=s=>!!s.mard0||(!s.test&&s.start>=MARD0);
 const NOTES=[ // zvislé poznámky v grafe: {t:Date.UTC(...),text:'...'}; meranie z prsta do 10 min od poznámky „Kalibrácia…" sa neráta do oneskorenia voči krvi
  {t:Date.UTC(2026,10,13,11,18,56),text:'ONE+: nový senzor 1580'}, // 13. 11. 12:18
  {t:T1.end,text:'Koniec testu 1'},
@@ -638,7 +640,7 @@ function resultsDraw(){
   if(!rows.length)return;
   h+='<tr class="grp"><td colspan="4">'+t.label+'</td></tr>';
   rows.forEach(r=>{
-   const s=r.s,M=r.m.all,a=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=((f?s.end:now)-s.start)/864e5;
+   const s=r.s,M=mard0(s)?r.m.all:r.m.a,a=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=((f?s.end:now)-s.start)/864e5;
    h+='<tr class="rw'+(off?' hid':'')+'" data-x="'+s.id+'" tabindex="0" aria-expanded="'+op+'"><td><span class="ar">'+(op?'▼':'▶')+'</span>'+dot(s)+s.short+(f?'':' <small>beží</small>')+'</td>'
     +'<td>'+(M?'<b>'+num(M.mard,1)+' %</b> <small>('+M.n+')</small>':'<small>–</small>')+'</td>'
     +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(B):'<small>'+(B&&B.n?'málo dát':'–')+'</small>')+'</td>'
@@ -650,7 +652,7 @@ function resultsDraw(){
    add('Nasadený – ukončený',dt(s.start)+' – '+(f?dt(s.end):'beží')+(lo0(s)>s.start?'<br><small>dáta v teste od '+dt(lo0(s))+'</small>':''));
    add('Životnosť',s.life?Math.round(d/s.life*100)+' % <small>('+num(d,1)+' z '+s.life+' dní)</small>':'neuvedená');
    add('MARD prvých 24 h',b?num(b.mard,1)+' % <small>('+b.n+' meraní)</small>':'–');
-   add('MARD bez prvých 24 h',a?num(a.mard,1)+' % <small>('+a.n+' meraní)</small>':'–');
+   if(mard0(s))add('MARD bez prvých 24 h',a?num(a.mard,1)+' % <small>('+a.n+' meraní)</small>':'–');
    add('Ø odchýlka voči krvi',M?sg(M.bias)+' '+(mm()?'mmol/L':'mg/dL'):'–');
    add('Oneskorenie voči krvi<br><small>pri náraste / pri poklese</small>',tt(B&&B.rise)+' / '+tt(B&&B.fall));
    if(B&&B.n)add('Merania pre oneskorenie',B.n+' <small>(pri zmene ▲ '+B.up+' / ▼ '+B.dn+')</small>');
