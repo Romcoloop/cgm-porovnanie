@@ -261,17 +261,17 @@ function cmpBlood(blood,act,data){
  const rows=blood.map(p=>{
   const u=toU(p.mg);
   const t=new Date(p.t).toLocaleString('sk',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
-  const cells=act.map(s=>{const g=near(data[s.id],p.t,5*60e3),pt=partAt(s,p.t),wu='';return '<span style="color:'+s.color+'">'+pt.short+' '+(g?fmt(g.y)+' ('+sg(g.y-u)+')'+wu:'–')+'</span>'}).join(' | ');
+  const cells=act.map(s=>{const g=near(data[s.id],p.t,5*60e3),pt=partAt(s,p.t),wu=p.t<pt.start+24*36e5?'*':'';return '<span style="color:'+s.color+'">'+pt.short+' '+(g?fmt(g.y)+' ('+sg(g.y-u)+')'+wu:'–')+'</span>'}).join(' | ');
   return '<div>'+t+' | krv <b>'+fmt(u)+'</b> | '+cells+'</div>';
  });
  $('bList').innerHTML=rows.reverse().join('')||'Zatiaľ žiadne merania z krvi.';
- $('bCmp').textContent='V zátvorke je odchýlka senzora od krvi; berie sa najbližšia hodnota senzora do 5 minút. ONE+¹ = prvý senzor (7247), ONE+² = druhý senzor (1580). Glukomery majú aj samy odchýlku.';
+ $('bCmp').textContent='V zátvorke je odchýlka senzora od krvi; berie sa najbližšia hodnota senzora do 5 minút. Hviezdička * = meranie v prvých 24 h senzora (do MARD sa nerátá). ONE+¹ = prvý senzor (7247), ONE+² = druhý senzor (1580). Glukomery majú aj samy odchýlku.';
 }
 function pairStats(act,data,blood,full){
  const out=[];
  if(blood.length){
   const stat=(arr,sen)=>{
-   const d=[];for(const p of blood){if(p.t<sen.start||p.t>=sen.hi+5*60e3)continue; /* od 9. 12. 2026 MARD od nasadenia, vrátane prvých 24 h */const g=near(arr,p.t,5*60e3);if(g&&g.x>=sen.start&&g.x<sen.hi)d.push([g.y,toU(p.mg)])}
+   const d=[];for(const p of blood){if(p.t<sen.start+24*36e5||p.t>=sen.hi+5*60e3)continue;const g=near(arr,p.t,5*60e3);if(g&&g.x>=sen.start&&g.x<sen.hi)d.push([g.y,toU(p.mg)])}
    if(!d.length)return null;
    const n=d.length;
    const bias=d.reduce((a,x)=>a+x[0]-x[1],0)/n;
@@ -282,8 +282,8 @@ function pairStats(act,data,blood,full){
    const src=(full||data)[s.id]||[];
    parts(s).forEach(pt=>{
     const txt=stat(src,pt);
-    if(txt)out.push('<div style="color:'+s.color+'"><b>'+pt.name+' vs krv</b>: '+txt+'</div>');
-    else if(s.id==='C')out.push('<div style="color:'+s.color+';opacity:.7"><b>'+pt.name+' vs krv</b>: '+(pt.start===Infinity?'čaká sa na prvé dáta nového senzora':'zatiaľ žiadne merania z krvi')+'</div>');
+    if(txt)out.push('<div style="color:'+s.color+'"><b>'+pt.name+' vs krv</b> (bez prvých 24 h): '+txt+'</div>');
+    else if(s.id==='C')out.push('<div style="color:'+s.color+';opacity:.7"><b>'+pt.name+' vs krv</b>: '+(pt.start===Infinity?'čaká sa na prvé dáta nového senzora':'zatiaľ žiadne merania z krvi po prvých 24 h')+'</div>');
    });
   });
  }
