@@ -87,6 +87,7 @@
  #resT .sh:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
  #resT tr.grp td{white-space:normal;border-top:6px solid var(--surf)}
  #resT tr.grp small{font-weight:400}
+ #resT .rk{display:inline-block;min-width:18px;color:#ffd54f}
  #resT tr.rw.foc td{background:#22303d}
  #resT tr.rw.nor td:not(:first-child){opacity:.6}
  #resT .stt{padding-left:26px}
@@ -130,7 +131,7 @@
  <h2>Výsledky senzorov</h2>
  <div class="refRow"><label for="anRef">Oneskorenie voči inému senzoru počítať voči</label><select id="anRef"></select></div>
  <div class="tb" id="resT"></div>
- <div class="note">Senzory sú zoradené podľa typu; pri type s viacerými kusmi je v jeho riadku výsledok za všetky kusy spolu. <b>MARD</b> = presnosť voči krvi z prsta bez prvých 24 h po nasadení, pod ním počet meraní; zelená = do 10 %, oranžová = 10 až 15 %, červená = nad 15 %. <b>Odchýlka</b> = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv, v jednotkách grafu. <b>Oneskorenie</b> = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). <b>Stav:</b> ukončený = senzor skončil menej ako 3 dni pred koncom životnosti, ktorú uvádza výrobca, alebo koncom testu; vyradený = skôr. Dôvod je v podrobnostiach. Pri bežiacich senzoroch sú výsledky priebežné.</div>
+ <div class="note">Typy senzorov sú zoradené a očíslované podľa MARD za všetky kusy daného typu spolu (1. = najpresnejší); typ bez hodnotenia je dolu bez čísla. <b>MARD</b> = presnosť voči krvi z prsta bez prvých 24 h po nasadení, pod ním počet meraní; zelená = do 10 %, oranžová = 10 až 15 %, červená = nad 15 %. <b>Odchýlka</b> = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv, v jednotkách grafu. <b>Oneskorenie</b> = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). <b>Stav:</b> ukončený = senzor skončil menej ako 3 dni pred koncom životnosti, ktorú uvádza výrobca, alebo koncom testu; vyradený = skôr. Dôvod je v podrobnostiach. Pri bežiacich senzoroch sú výsledky priebežné.</div>
  <div class="note"><b>Ťuknutím na riadok senzora</b> sa v grafe zobrazí celé jeho obdobie a pod riadkom podrobnosti. Ťuknutím na názov stĺpca tabuľku zoradíš.</div>
 </section>
 <details id="bBox"><summary>Merania z krvi vs senzory</summary>
@@ -677,12 +678,15 @@ function resultsDraw(){
   g.v=!SORT.k?null:SORT.k==='mard'?(g.p?g.p.mard:null):SORT.k==='bias'?(g.p?Math.abs(g.p.bias):null):v.length?(SORT.d>0?Math.min(...v):Math.max(...v)):null;
   g.live=g.rows.some(r=>!fin(r.s));g.last=Math.max(...g.rows.map(r=>r.s.start));
  });
- G.sort((p,q)=>(SORT.k?cmp(p.v,q.v):0)||q.live-p.live||q.last-p.last);
+ // poradie typov: podľa MARD za všetky kusy typu spolu (najlepší = 1.), typy bez hodnotenia dolu bez čísla (rozhodnutie 11. 12. 2026); číslo ostáva aj pri inom triedení
+ const byM=(p,q)=>(p.p?p.p.mard:Infinity)-(q.p?q.p.mard:Infinity)||q.live-p.live||q.last-p.last;
+ G.sort(byM);let rk=0;G.forEach(g=>{g.rank=g.p?++rk:0});
+ if(SORT.k)G.sort((p,q)=>cmp(p.v,q.v)||byM(p,q));
  const th=(k,t)=>'<th'+(SORT.k===k?' aria-sort="'+(SORT.d>0?'ascending':'descending')+'"':'')+'><button type="button" class="sh'+(SORT.k===k?' on':'')+'" data-s="'+k+'" title="Zoradiť">'+t+(SORT.k===k?(SORT.d>0?' ▲':' ▼'):'')+'</button></th>';
  let h='<table><tr><th>Senzor</th>'+th('mard','MARD')+th('bias','Odchýlka')+th('lag','Onesk.')+th('days','Dní')+'</tr>';
  G.forEach(g=>{
-  const n=g.rows.length,P=n>1?g.p:null;
-  h+='<tr class="grp"><td'+(P?'':' colspan="5"')+'>'+g.t+(n>1?(P?'<br>':' ')+'<small>'+n+(n<5?' kusy':' kusov')+(P?' spolu':'')+'</small>':'')+'</td>'
+  const n=g.rows.length,P=g.p;
+  h+='<tr class="grp"><td'+(P?'':' colspan="5"')+'>'+(g.rank?'<span class="rk">'+g.rank+'.</span> ':'')+g.t+(P?'<br>':' ')+'<small>'+(n>1?n+(n<5?' kusy':' kusov')+(P?' spolu':''):P?'1 kus':'')+(P?'':(n>1?' · ':'')+'bez hodnotenia')+'</small></td>'
    +(P?'<td><span style="color:'+mcol(P.mard)+'">'+num(P.mard,1)+' %</span><br><small>'+P.n+'</small></td><td>'+sg(P.bias)+'</td><td></td><td></td>':'')+'</tr>';
   g.rows.forEach(r=>{
    const s=r.s,M=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=daysOf(s),nor=f&&!M&&!(B&&B.n);
