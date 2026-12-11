@@ -74,13 +74,25 @@
  .refRow label{margin:0}
  .refRow select{width:auto;flex:1;min-width:150px;padding:6px}
  #resT table{white-space:normal}
- #resT td{vertical-align:top;padding:6px}
+ #resT td{vertical-align:top;padding:6px 4px}
  #resT b,#resT td:first-child{white-space:nowrap}
  #resT tr.rw{cursor:pointer}
  #resT tr.rw:hover td{background:#202a35}
  #resT tr.rw.hid td:first-child{opacity:.45}
  #resT .ar{display:inline-block;width:12px;color:var(--mut);font-size:11px}
  #resT tr.det td{background:#141b23;padding:8px 10px 10px}
+ #resT th{vertical-align:bottom;padding:4px}
+ #resT .sh{font:inherit;color:inherit;background:none;border:0;padding:4px 0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+ #resT .sh.on{color:var(--tx)}
+ #resT .sh:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
+ #resT tr.grp td{white-space:normal;border-top:6px solid var(--surf)}
+ #resT tr.grp small{font-weight:400}
+ #resT tr.rw.foc td{background:#22303d}
+ #resT tr.rw.nor td:not(:first-child){opacity:.6}
+ #resT .stt{padding-left:26px}
+ #resT td:last-child{white-space:nowrap}
+ @media(max-width:380px){#resT td:last-child{white-space:normal}}
+ #foc{font-size:13px;background:#22303d;border-radius:10px;padding:6px 10px;margin:0 0 8px;scroll-margin-top:8px}
  .dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px}
  .dl dt{color:var(--mut)}.dl dd{margin:0;white-space:normal}
  .tgb{margin-top:8px;padding:6px 12px;border-radius:6px;border:0;background:#345;color:#eee;font:inherit;font-size:12px;cursor:pointer}
@@ -98,6 +110,7 @@
 <div class="hint" id="wait" hidden></div>
 <div id="live" hidden>
 <div class="hint">Ťuknutím na kartu senzor v grafe skryješ alebo zobrazíš.<span id="fltNote"></span> <span style="white-space:nowrap"><i class="dia"></i>Červený kosoštvorec = meranie krvi z prsta.</span></div>
+<div id="foc" hidden></div>
 <div id="box"><canvas id="ch"></canvas></div>
 <div id="rd"></div>
 <div id="nav"><button id="nb" class="nv" type="button" aria-label="Späť">◀</button><input id="nsl" type="range" aria-label="Posun v čase"><button id="nf" class="nv" type="button" aria-label="Dopredu">▶</button><button id="nn" class="nv" type="button">Teraz</button></div>
@@ -117,7 +130,8 @@
  <h2>Výsledky senzorov</h2>
  <div class="refRow"><label for="anRef">Oneskorenie voči inému senzoru počítať voči</label><select id="anRef"></select></div>
  <div class="tb" id="resT"></div>
- <div class="note">MARD = presnosť voči krvi z prsta bez prvých 24 h po nasadení senzora, v zátvorke počet meraní. Oneskorenie voči krvi = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). Pri bežiacich senzoroch sú výsledky priebežné. <b>Ťuknutím na riadok senzora</b> zobrazíš podrobnosti a môžeš ho skryť alebo zobraziť v grafe.</div>
+ <div class="note">Senzory sú zoradené podľa typu; pri type s viacerými kusmi je v jeho riadku výsledok za všetky kusy spolu. <b>MARD</b> = presnosť voči krvi z prsta bez prvých 24 h po nasadení, pod ním počet meraní; zelená = do 10 %, oranžová = 10 až 15 %, červená = nad 15 %. <b>Odchýlka</b> = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv, v jednotkách grafu. <b>Oneskorenie</b> = o koľko minút senzor ukazuje zmenu glykémie neskôr ako krv (± = približne 95 % interval). <b>Stav:</b> ukončený = senzor skončil menej ako 3 dni pred koncom životnosti, ktorú uvádza výrobca, alebo koncom testu; vyradený = skôr. Dôvod je v podrobnostiach. Pri bežiacich senzoroch sú výsledky priebežné.</div>
+ <div class="note"><b>Ťuknutím na riadok senzora</b> sa v grafe zobrazí celé jeho obdobie a pod riadkom podrobnosti. Ťuknutím na názov stĺpca tabuľku zoradíš.</div>
 </section>
 <details id="bBox"><summary>Merania z krvi vs senzory</summary>
  <div class="tb" id="bList"><span style="color:var(--mut)">Zatiaľ žiadne merania z prsta.</span></div>
@@ -127,7 +141,7 @@
  <div class="note"><b>MARD</b> = priemerná absolútna odchýlka senzora od merania z prsta. Berie sa najbližšia hodnota senzora do 5 minút. Merania z prvých 24 hodín po nasadení sa nerátajú (senzor sa ešte ustaľuje), v podrobnostiach senzora sú zvlášť. Dve merania z prsta do 3 minút sa rátajú ako jedno, ich priemerom. Ø odchýlka = o koľko senzor v priemere ukazuje viac (+) alebo menej (−) ako krv.</div>
  <div class="note"><b>Oneskorenie voči krvi.</b> Každý senzor sa hodnotí sám voči meraniam z prsta, preto sa dajú porovnať aj senzory, ktoré neboli nasadené v rovnakom čase. Oneskorený senzor ukazuje pri náraste menej a pri poklese viac ako krv, a tento rozdiel rastie s rýchlosťou zmeny: oneskorenie je sklon tejto závislosti (± = približne 95 % interval). Rýchlosť zmeny sa berie z krivky senzora vyhladenej v okne ± 5 minút, aby šum senzora výsledok neskracoval. <span class="wn">⚠</span> = výsledok sa po vynechaní jediného merania zmení o viac než 2 minúty, treba ho brať s rezervou. Kontrola posunom = o koľko minút treba krivku senzora posunúť, aby sa s krvou zhodovala najlepšie (rozsah = posuny takmer rovnako dobré); ak sa od oneskorenia výrazne líši, dát je ešte málo. Meranie pri zmene = glykémia sa menila aspoň o 0,05 mmol/L za minútu. Číslo sa zobrazí až pri 15 meraniach, z toho aspoň 6 pri zmene, zvlášť pri náraste a pri poklese až od 10 meraní v danom smere; prvých 24 h po nasadení sa vynecháva. Odchýlka senzora od krvi sa ráta zo surových dát.</div>
  <div class="note"><b>Oneskorenie voči inému senzoru</b> = o koľko minút treba posunúť senzor, aby sa najlepšie zhodoval so senzorom noseným v tom istom čase (+ = reaguje neskôr, − = skôr). Je to relatívne porovnanie, nie oneskorenie voči skutočnej glykémii; pri senzoroch nosených naraz je presnejšie než oneskorenie voči krvi. Ráta sa za celé spoločné obdobie bez prvých 24 h po nasadení. Nárast/pád = úseky, kde sa referencia mení rýchlejšie ako 0,05 mmol/L/min. Senzory prvého testu sa porovnávajú s Dexcom G6 z prvého testu, bežiace senzory so senzorom zvoleným nad tabuľkou. σ rozdielu = rozptyl rozdielu medzi senzormi bez posunu a s posunom.</div>
- <div class="note"><b>Životnosť</b> = koľko dní senzor vydržal, z počtu dní, ktorý uvádza výrobca; pri ukončenom senzore je uvedený dôvod ukončenia.</div>
+ <div class="note"><b>Životnosť</b> = koľko dní senzor vydržal, z počtu dní, ktorý uvádza výrobca; stav a dôvod ukončenia sú v podrobnostiach senzora.</div>
 </details>
 </div>
 <script>
@@ -145,7 +159,6 @@ const BG_SRC='b';   // cesta workera, kam chodia merania z prsta (AAPS → Night
 // v koreni repozitára (tú istú číta pôvodná stránka prvého testu o úroveň vyššie); z workera sa nesťahujú a načítajú sa len raz.
 const T1={from:Date.UTC(2026,10,6,21,0),end:Date.UTC(2026,10,20,7,15), // 6. 11. 22:00 – 20. 11. 08:15 SEČ
           dir:location.protocol==='file:'?'https://romcoloop.github.io/cgm-porovnanie/data':'../data'}; // stránka otvorená zo súboru (náhľad) číta kópiu z webu
-const TESTS=[{n:2,label:'Test 2 · od 23. 11. 2026'},{n:1,label:'Test 1 · 6. – 20. 11. 2026'}]; // skupiny v tabuľke výsledkov, v poradí zobrazenia
 // Senzory v poradí zobrazenia. src = cesta workera (jeden Nightscout účet na senzor).
 // start = prvá hodnota senzora po zahriatí, v UTC (Date.UTC počíta mesiace od 0, november = 10; SEČ = UTC+1).
 // Senzor bez start ešte nebeží: v zozname je, ale jeho dáta sa nesťahujú ani nezobrazujú (v tom istom Nightscoute môže dobiehať starý senzor).
@@ -224,7 +237,7 @@ const dtl=t=>new Date(t).toLocaleString('sk',{day:'numeric',month:'numeric',year
 const dot=s=>'<i class="dot" style="background:'+s.color+'"></i>';
 const num=(v,d)=>v.toFixed(d).replace('.',',');
 
-let chart,timer,cross=null;
+let chart,timer,cross=null,FOCUS=null; // FOCUS = senzor zvýraznený z tabuľky výsledkov: {id, w: šírka okna na celé jeho obdobie}
 let cache={},last={},DATA={},bloodAll=[],blood1=null,blood2=[],view={live:true,end:0},raf=0;
 const has=id=>(DATA[id]||[]).length>0;
 const withData=()=>SENS.filter(s=>has(s.id));
@@ -396,9 +409,10 @@ function setChartData(){
  const m=$('sflt').value,shown=[];let r=SENS.length+1;
  SENS.forEach((s,i)=>{
   const d=DATA[s.id]||[],ds=chart.data.datasets[i],k=Math.min(d.length-1,200),f=!!s.flt&&m!=='raw';
-  ds.data=f?(m==='avg'?smoothAvg(d):smoothHolt(d)):d;ds.hidden=HID.has(s.id);
+  const me=!!FOCUS&&FOCUS.id===s.id,dim=!!FOCUS&&!me,col=dim?hexA(s.color,.13):s.color; // zvýraznený senzor: ostatné čiary stlmené
+  ds.data=f?(m==='avg'?smoothAvg(d):smoothHolt(d)):d;ds.hidden=HID.has(s.id)&&!me;ds.borderColor=ds.backgroundColor=col;ds.order=dim?2:0;
   ds.pointRadius=k>0&&(d[d.length-1].x-d[d.length-1-k].x)/k<150e3?0:1.5; // husté (minútové) dáta bez bodiek, len čiara
-  if(s.flt){const raw=chart.data.datasets[r++];raw.data=f?d:[];raw.hidden=HID.has(s.id);if(f&&d.length&&!HID.has(s.id))shown.push(fam(s))}
+  if(s.flt){const raw=chart.data.datasets[r++];raw.data=f?d:[];raw.hidden=dim||(HID.has(s.id)&&!me);if(f&&d.length&&!HID.has(s.id))shown.push(fam(s))}
  });
  chart.data.datasets[SENS.length].data=bloodAll.map(p=>({x:p.t,y:toU(p.mg)}));
  $('fltNote').textContent=shown.length&&FLT.some(live)?' Čiara '+uniq(shown).join(', ')+' je vyhladená filtrom, surové hodnoty sú tenká čiara pod ňou.':'';
@@ -639,24 +653,50 @@ function resultsCalc(){
  resultsDraw();
 }
 const OPEN=new Set(); // rozbalené podrobnosti v tabuľke výsledkov
+const SORT={k:null,d:1}; // triedenie ťuknutím na hlavičku: 1. ťuknutie najlepší hore, 2. opačne, 3. späť na predvolené
+const typ=s=>s.name.replace(/ č\. \d+$/,''); // typ senzora = názov bez čísla kusu
+const daysOf=s=>((fin(s)?s.end:NOW())-s.start)/864e5;
+// Stav: ukončený = skončil menej ako 3 dni pred koncom životnosti od výrobcu (alebo koncom testu), inak vyradený (rozhodnutie 11. 12. 2026); bez známej životnosti vyradený
+const stat=s=>!fin(s)?'beží':/^koniec testu/.test(s.stop||'')||(s.life&&s.life-daysOf(s)<3)?'ukončený':'vyradený';
+const mcol=v=>v<10?'#6fcf97':v<=15?'#ffb74d':'#ff6b6b';
+const SK={mard:r=>r.m.a?r.m.a.mard:null,bias:r=>r.m.a?Math.abs(r.m.a.bias):null,lag:r=>r.bl&&r.bl.all?r.bl.all.tau:null,days:r=>-daysOf(r.s)};
+function pool(rows){ // výsledok typu za všetky kusy spolu: každé meranie má rovnakú váhu
+ let n=0,m=0,b=0;rows.forEach(r=>{const a=r.m.a;if(a){n+=a.n;m+=a.mard*a.n;b+=a.bias*a.n}});
+ return n?{n,mard:m/n,bias:b/n}:null;
+}
+function sortBy(k){if(SORT.k!==k){SORT.k=k;SORT.d=1}else if(SORT.d===1)SORT.d=-1;else SORT.k=null;resultsDraw()}
 function resultsDraw(){
  $('resBox').hidden=!ROWS.length;if(!ROWS.length)return;
- const now=NOW(),tt=f=>f?minTxt(f.tau)+' <small>± '+Math.max(1,Math.round(f.ci))+'</small>':'–';
- let h='<table><tr><th>Senzor</th><th>MARD</th><th>Oneskorenie<br>voči krvi</th><th>Dní</th></tr>';
- TESTS.forEach(t=>{
-  const rows=ROWS.filter(r=>(r.s.test||2)===t.n).sort((p,q)=>fin(p.s)-fin(q.s)||q.s.start-p.s.start); // bežiace hore, potom od najnovšieho
-  if(!rows.length)return;
-  h+='<tr class="grp"><td colspan="4">'+t.label+'</td></tr>';
-  rows.forEach(r=>{
-   const s=r.s,M=r.m.a,a=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=((f?s.end:now)-s.start)/864e5;
-   h+='<tr class="rw'+(off?' hid':'')+'" data-x="'+s.id+'" tabindex="0" aria-expanded="'+op+'"><td><span class="ar">'+(op?'▼':'▶')+'</span>'+dot(s)+s.short+(f?'':' <small>beží</small>')+'</td>'
-    +'<td>'+(M?'<b>'+num(M.mard,1)+' %</b> <small>('+M.n+')</small>':'<small>–</small>')+'</td>'
-    +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b> <small>± '+Math.max(1,Math.round(bl.ci))+'</small>'+blWarn(B):'<small>'+(B&&B.n?'málo dát':'–')+'</small>')+'</td>'
-    +'<td>'+num(d,1)+(s.life?' / '+s.life:'')+(f&&s.stop?'<br><small>'+s.stop+'</small>':'')+'</td></tr>';
+ const tt=f=>f?minTxt(f.tau)+' <small>± '+Math.max(1,Math.round(f.ci))+'</small>':'–';
+ const cmp=(x,y)=>x==null?(y==null?0:1):y==null?-1:(x-y)*SORT.d; // bez hodnoty vždy dolu
+ const byDef=(p,q)=>fin(p.s)-fin(q.s)||q.s.start-p.s.start; // bežiace hore, potom od najnovšieho
+ const G=[];ROWS.forEach(r=>{const t=typ(r.s);let g=G.find(x=>x.t===t);if(!g)G.push(g={t,rows:[]});g.rows.push(r)});
+ G.forEach(g=>{
+  g.p=pool(g.rows);g.rows.sort((p,q)=>(SORT.k?cmp(SK[SORT.k](p),SK[SORT.k](q)):0)||byDef(p,q));
+  const v=SORT.k?g.rows.map(SK[SORT.k]).filter(x=>x!=null):[];
+  g.v=!SORT.k?null:SORT.k==='mard'?(g.p?g.p.mard:null):SORT.k==='bias'?(g.p?Math.abs(g.p.bias):null):v.length?(SORT.d>0?Math.min(...v):Math.max(...v)):null;
+  g.live=g.rows.some(r=>!fin(r.s));g.last=Math.max(...g.rows.map(r=>r.s.start));
+ });
+ G.sort((p,q)=>(SORT.k?cmp(p.v,q.v):0)||q.live-p.live||q.last-p.last);
+ const th=(k,t)=>'<th'+(SORT.k===k?' aria-sort="'+(SORT.d>0?'ascending':'descending')+'"':'')+'><button type="button" class="sh'+(SORT.k===k?' on':'')+'" data-s="'+k+'" title="Zoradiť">'+t+(SORT.k===k?(SORT.d>0?' ▲':' ▼'):'')+'</button></th>';
+ let h='<table><tr><th>Senzor</th>'+th('mard','MARD')+th('bias','Odchýlka')+th('lag','Onesk.')+th('days','Dní')+'</tr>';
+ G.forEach(g=>{
+  const n=g.rows.length,P=n>1?g.p:null;
+  h+='<tr class="grp"><td'+(P?'':' colspan="5"')+'>'+g.t+(n>1?(P?'<br>':' ')+'<small>'+n+(n<5?' kusy':' kusov')+(P?' spolu':'')+'</small>':'')+'</td>'
+   +(P?'<td><span style="color:'+mcol(P.mard)+'">'+num(P.mard,1)+' %</span><br><small>'+P.n+'</small></td><td>'+sg(P.bias)+'</td><td></td><td></td>':'')+'</tr>';
+  g.rows.forEach(r=>{
+   const s=r.s,M=r.m.a,b=r.m.b,off=HID.has(s.id),f=fin(s),B=r.bl,bl=B&&B.all,lag=r.lag&&r.lag.all,op=OPEN.has(s.id),d=daysOf(s),nor=f&&!M&&!(B&&B.n);
+   h+='<tr class="rw'+(off?' hid':'')+(FOCUS&&FOCUS.id===s.id?' foc':'')+(nor?' nor':'')+'" id="rw_'+s.id+'" data-x="'+s.id+'" tabindex="0" aria-expanded="'+op+'"><td><span class="ar">'+(op?'▼':'▶')+'</span>'+dot(s)+s.short+'<br><small class="stt">'+stat(s)+'</small></td>'
+    +(nor?'<td colspan="3"><small>bez hodnotenia'+(d<=1?'<br>nosený menej ako 24 h':'')+'</small></td>'
+     :'<td>'+(M?'<b style="color:'+mcol(M.mard)+'">'+num(M.mard,1)+' %</b><br><small>'+M.n+'</small>':'<small>–</small>')+'</td>'
+     +'<td>'+(M?sg(M.bias):'<small>–</small>')+'</td>'
+     +'<td>'+(bl?'<b>'+minTxt(bl.tau)+'</b>'+blWarn(B)+'<br><small>± '+Math.max(1,Math.round(bl.ci))+'</small>':'<small>'+(B&&B.n?'málo dát':'–')+'</small>')+'</td>')
+    +'<td>'+num(d,1)+(s.life?'<small>/'+s.life+'</small>':'')+'</td></tr>';
    if(!op)return;
    const it=[];const add=(k,v)=>it.push('<dt>'+k+'</dt><dd>'+v+'</dd>');
-   add('Senzor',s.name);
+   add('Senzor',s.name+' <small>· test '+(s.test||2)+'</small>');
    if(snOf(s))add('Výrobné číslo',snOf(s));
+   add('Stav',stat(s)+(f&&s.stop?' <small>· '+s.stop+'</small>':''));
    add('Nasadený – ukončený',dt(s.start)+' – '+(f?dt(s.end):'beží')+(lo0(s)>s.start?'<br><small>dáta v teste od '+dt(lo0(s))+'</small>':''));
    add('Životnosť',s.life?Math.round(d/s.life*100)+' % <small>('+num(d,1)+' z '+s.life+' dní)</small>':'neuvedená');
    add('MARD prvých 24 h',b?num(b.mard,1)+' % <small>('+b.n+' meraní)</small>':'–');
@@ -670,14 +710,27 @@ function resultsDraw(){
    }
    if(r.ref===s)add('Oneskorenie voči inému senzoru','referencia');
    else if(r.ref)add('Oneskorenie voči '+r.ref.short+'<br><small>celkom (nárast / pád)</small>',lag?'<b>'+lagTxt(lag)+'</b> <small>('+lagTxt(r.lag.up)+' / '+lagTxt(r.lag.dn)+')</small><br><small>σ rozdielu '+dsp(lag.sd0)+' → '+dsp(lag.sd)+'</small>':'<small>málo spoločných dát</small>');
-   h+='<tr class="det"><td colspan="4"><dl class="dl">'+it.join('')+'</dl><button type="button" class="tgb" data-id="'+s.id+'">'+(off?'Zobraziť v grafe':'Skryť v grafe')+'</button></td></tr>';
+   h+='<tr class="det"><td colspan="5"><dl class="dl">'+it.join('')+'</dl><button type="button" class="tgb" data-id="'+s.id+'">'+(off?'Zobraziť v grafe':'Skryť v grafe')+'</button></td></tr>';
   });
  });
  $('resT').innerHTML=h+'</table>';
 }
+// ---------- zvýraznenie senzora z tabuľky: graf ukáže celé jeho obdobie, ostatné čiary sú stlmené ----------
+function focus(id){
+ const s=SENS.find(x=>x.id===id);if(!s||!chart||!RUN||!has(id))return false;
+ const a=lo0(s),f=fin(s),b=f?s.end:NOW(),sp=Math.max(b-a,3*36e5);
+ FOCUS={id,w:sp*1.08};view.live=!f;view.end=b+sp*.04;cross=null;
+ setChartData();render();resultsDraw();return true;
+}
+function unfocus(){if(!FOCUS)return;FOCUS=null;view.live=true;setChartData();render();resultsDraw()}
+function focBar(){
+ const el=$('foc'),s=FOCUS&&SENS.find(x=>x.id===FOCUS.id);el.hidden=!s;if(!s)return;
+ const k=s.id+'|'+fin(s);if(el.dataset.k===k)return;el.dataset.k=k;
+ el.innerHTML=dot(s)+'Zvýraznený <b>'+s.name+'</b>, '+dt(lo0(s))+' – '+(fin(s)?dt(s.end):'teraz')+'. <button type="button" class="lk" data-f="row">Podrobnosti v tabuľke</button> · <button type="button" class="lk" data-f="off">Späť na živé dáta</button>';
+}
 
 // ---------- zobrazenie ----------
-const W=()=>(+$('hrs').value||6)*36e5;
+const W=()=>(FOCUS&&FOCUS.w)||(+$('hrs').value||6)*36e5;
 function viewRange(){
  const now=NOW(),w=W(),lo=Math.min(T0+w,now);
  let end=view.live?now:Math.min(Math.max(view.end,lo),now);
@@ -713,6 +766,7 @@ function render(fromSlider){
  cards();bloodTable(r);readout();
  const sl=$('nsl');sl.min=r.lo;sl.max=r.now;sl.step=60000;sl.disabled=r.lo>=r.now;if(!fromSlider)sl.value=r.end;
  $('nn').style.opacity=view.live?.5:1;
+ focBar();
  $('nlab').textContent=dt(r.start)+' – '+dt(r.end)+(view.live?(END?' (koniec testu)':' (teraz)'):'');
 }
 const sched=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
@@ -761,7 +815,7 @@ function start(){
 $('nsl').oninput=()=>{view.end=+$('nsl').value;view.live=false;render(true)};
 $('nb').onclick=()=>{const r=viewRange();view.end=r.end-r.w/2;view.live=false;render()};
 $('nf').onclick=()=>{const r=viewRange();view.end=r.end+r.w/2;view.live=false;render()};
-$('nn').onclick=()=>{view.live=true;render()};
+$('nn').onclick=()=>{if(FOCUS){unfocus();return}view.live=true;render()};
 $('jmp').onclick=e=>{const b=e.target.closest('button[data-j]'),j=b&&JUMPS[+b.dataset.j];if(!j||!RUN)return;view.end=j.t+W()*(j.edge==='start'?.9:.1);view.live=false;render()}; // značka začiatku/konca ostane viditeľná v grafe
 (function(){ // ťahanie = posun v čase, ťuknutie alebo pohyb myšou = čas pre odčítanie hodnôt
  const cv=$('ch');let d=null;
@@ -777,11 +831,17 @@ $('jmp').onclick=e=>{const b=e.target.closest('button[data-j]'),j=b&&JUMPS[+b.da
 })();
 $('anRef').onchange=()=>{save();resultsCalc()};
 $('resT').onclick=e=>{const b=e.target.closest('button[data-id]');if(b){toggle(b.dataset.id);return}
- const r=e.target.closest('tr[data-x]');if(!r)return;const id=r.dataset.x;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);resultsDraw()};
+ const so=e.target.closest('button[data-s]');if(so){sortBy(so.dataset.s);return}
+ const r=e.target.closest('tr[data-x]');if(!r)return;const id=r.dataset.x;
+ if(OPEN.has(id)){OPEN.delete(id);if(FOCUS&&FOCUS.id===id)unfocus();else resultsDraw();return} // druhé ťuknutie: zbaliť a zrušiť zvýraznenie
+ OPEN.add(id);if(focus(id))$('foc').scrollIntoView({behavior:'smooth',block:'start'});else resultsDraw()};
+$('foc').onclick=e=>{const b=e.target.closest('button[data-f]');if(!b)return;
+ if(b.dataset.f==='off'){unfocus();return}
+ const r=FOCUS&&$('rw_'+FOCUS.id);if(r)r.scrollIntoView({behavior:'smooth',block:'center'})};
 $('resT').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-x]')){e.preventDefault();e.target.click()}};
 $('unit').onchange=()=>{save();mk();if(RUN)refresh()};
 $('sflt').onchange=()=>{save();if(chart&&RUN){setChartData();render()}};
-$('hrs').onchange=()=>{save();render()};
+$('hrs').onchange=()=>{save();if(FOCUS)FOCUS.w=0;render()};
 start();
 </script>
 </body></html>
